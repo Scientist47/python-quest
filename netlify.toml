@@ -1,7 +1,14 @@
-# Used only if you connect this repository to Netlify (instead of dragging the site folder).
+# Netlify builds the website from this repository on every push to main.
 [build]
   command = "npm run build"
   publish = "site"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # The Firebase web API key in src/index.html is public by design (it only identifies the
+  # Firebase project; firestore.rules protect the data). Netlify's smart secret detection
+  # flags every Google API key, so this one is safelisted. Real secrets never go in this repo.
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyCINpAjC9GXs8sGbhreKq9kLsdYveM-wMI"
 
 [[headers]]
   for = "/*.apk"
