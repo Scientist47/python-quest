@@ -1,0 +1,11 @@
+node_modules/
+www/
+site/
+python-quest.apk
+*.jks
+*.keystore
+ANDROID_KEYSTORE_*.txt
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+.DS_Store

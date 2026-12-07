@@ -144,9 +144,9 @@ Programs that run longer than 3 seconds are stopped, so an infinite loop can't f
 
 ## Putting the website online
 
-1. Run `npm run build`, or use the ready-made `python-quest-site` folder.
-2. Drag the `site/` folder onto [Netlify Drop](https://app.netlify.com/drop).
-3. To test on your own computer instead, open `site/index.html`, or run:
+The website is hosted on Netlify, connected to this repository. Every change to the `main` branch rebuilds and publishes it automatically, using the settings in `netlify.toml`: build command `npm run build`, publish folder `site`. Pull requests get their own preview link, so changes can be tried before they go live.
+
+To test on your own computer, run `npm run build`, then open `site/index.html`, or run:
 
 ```bash
 npx serve site
@@ -296,7 +296,32 @@ Accounts use [Firebase](https://firebase.google.com), Google's free service for 
 
    These values are meant to be public, so it's safe for them to be in the page. The `firestore.rules` file is what keeps each player's data private.
 6. **Allow your web addresses:** in **Authentication → Settings → Authorized domains**, add `pythonquest-game.netlify.app` and your own domain.
-7. Commit the change on GitHub. That rebuilds the app. Then upload the new website to Netlify.
+7. Commit the change on GitHub. That rebuilds the app, and Netlify rebuilds the website.
+
+### Google and Facebook sign-in (website)
+
+The sign-in screen also offers **Continue with Google** and **Continue with Facebook**. Each must be switched on in Firebase (below). Until it is, clicking its button tells the player that option isn't switched on yet. To hide a button, remove it from `SOCIAL_SIGN_IN` in `src/index.html`.
+
+These buttons appear on the website only. Google and Facebook block sign-in inside an app's built-in browser, so the Android app offers email sign-in. Players who sign up with Google on the website can't yet sign in to the app; supporting that needs a native sign-in plugin.
+
+**Google:**
+1. In Firebase, open **Authentication → Sign-in method → Add new provider → Google**.
+2. Turn it on, choose a support email, and click **Save**.
+
+**Facebook:**
+1. Go to [developers.facebook.com/apps](https://developers.facebook.com/apps) and click **Create app**.
+2. Choose the use case **Authenticate and request data from users with Facebook Login**.
+3. Under **Use cases → Facebook Login → Customize**, add the **email** permission.
+4. In **App settings → Basic**, copy the **App ID** and **App secret**.
+5. In Firebase, open **Authentication → Sign-in method → Add new provider → Facebook**, paste both values, and copy the **OAuth redirect URI** it shows. Then click **Save**.
+6. Back in Meta, paste that URI into **Facebook Login → Settings → Valid OAuth Redirect URIs**, and save.
+7. In **App settings → Basic**, fill in:
+   - **Privacy policy URL:** `https://pythonquest-game.netlify.app/privacy.html`
+   - **User data deletion:** choose "Data deletion instructions URL" and use `https://pythonquest-game.netlify.app/privacy.html#delete`
+   - An app icon and a category, e.g. Education.
+8. Switch the app from **Development** to **Live**. Until then, only people you add under **App roles** can sign in with Facebook.
+
+**Before going live:** open `src/privacy.html` and replace `CONTACT_EMAIL` with the email address players should write to.
 
 **What players see:**
 
@@ -304,8 +329,27 @@ Accounts use [Firebase](https://firebase.google.com), Google's free service for 
 - New accounts get a verification email. Players can still play before verifying.
 - **Forgot password?** sends a reset link.
 - Creating an account keeps everything earned as a guest.
+- **Delete my account** on the profile screen removes the sign-in and all online progress.
 - The profile screen (tap the round avatar) shows the player's name, email, whether progress is saved, their stats and difficulty, and **Sign out**.
 - Progress made offline is kept on the device and syncs the next time the player is online.
+
+---
+
+## App Check (website)
+
+App Check makes Firebase accept requests only from your real website, not from scripts that copy your Firebase settings. On the website it uses reCAPTCHA Enterprise, which runs invisibly with no puzzles for players.
+
+**The Android app can't use it yet.** reCAPTCHA doesn't run inside the app's built-in browser. The Android method, Play Integrity, needs a native plugin and the app published on Google Play. So turn App Check on and **monitor**, but don't **enforce** it while players use the APK. Enforcing would lock app players out of sign-in and saving.
+
+1. **Create a reCAPTCHA key:**
+   1. In the [Google Cloud console](https://console.cloud.google.com), select **python-quest-1aafa**.
+   2. Search for **reCAPTCHA** and open it. Enable the API if asked.
+   3. Click **Create key**. Choose type **Website**, and add the domains `pythonquest-game.netlify.app` plus your own domain. Never add `localhost`.
+   4. Leave **Use checkbox challenge** off, then create the key and copy its ID (the site key).
+2. **Register the website in App Check:** in Firebase, open **Security → App Check → Apps**, click your web app, choose **reCAPTCHA Enterprise**, paste the site key, and **Save**. Keep the default token time (1 hour) and score threshold (0.5).
+3. **Paste the site key into the game:** in `src/index.html`, set `const APP_CHECK_SITE_KEY = "your key";` and commit.
+4. **Watch the numbers:** after a day or two, open **App Check → APIs → Cloud Firestore** and **Authentication**. Website traffic should show as **Verified**. App traffic shows as **Outdated client**, which is expected.
+5. **Enforce later**, only once the Android app also sends App Check tokens, or if you stop offering the APK. Enforcement is set separately for each service on the **APIs** tab.
 
 ---
 
@@ -421,6 +465,6 @@ Before shipping new content, check two things for every challenge:
 
 - **App:** one self-contained HTML file with vanilla JavaScript and CSS, and no framework.
 - **Python engine:** [Skulpt 1.2.0](https://github.com/skulpt/skulpt), loaded from jsDelivr.
-- **Accounts:** Firebase Authentication (email/password) and Cloud Firestore, loaded from jsDelivr on the web and bundled in the app.
+- **Accounts:** Firebase Authentication (email/password, Google, Facebook) and Cloud Firestore, loaded from jsDelivr on the web and bundled in the app.
 - **Fonts:** Bungee, Nunito and JetBrains Mono. The website gets them from Google Fonts, and the app bundles them from Fontsource.
 - **Android:** [Capacitor 8](https://capacitorjs.com) wraps the game in a native app. GitHub Actions builds and signs the APK.

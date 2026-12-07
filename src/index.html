@@ -202,6 +202,15 @@ textarea.editor:focus{outline:none}
 .notice{margin-top:8px;background:color-mix(in srgb,var(--yellow) 22%,var(--surface));border-radius:14px;padding:12px 14px;display:grid;gap:8px;font-size:.92rem}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .danger{border-top:1px solid var(--line);padding-top:12px;font-size:.88rem;color:var(--muted)}
+.social{display:grid;gap:10px}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:1rem}
+.social-btn svg{width:22px;height:22px;flex:none}
+.social-btn:hover:not(:disabled){border-color:var(--blue)}
+.social-btn:disabled{opacity:.6;cursor:wait}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem;font-weight:700}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#socialMsg:empty{display:none}
+.danger-btn{background:var(--bad);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--bad) 60%,#000)}
 /* sections */
 details.section{margin-top:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:0 14px}
 details.section[open]{padding-bottom:14px}
@@ -572,6 +581,14 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "914928465958",
   appId: "1:914928465958:web:c0d16415604744e4cccee7"
 };
+// Sign-in buttons to show besides email. Each must also be switched on in Firebase (see README).
+// They run on the website only: Google and Facebook don't allow sign-in inside an app's built-in browser.
+const SOCIAL_SIGN_IN = ["google", "facebook"];
+const PRIVACY_URL = "privacy.html";
+// Firebase App Check for the website: paste your reCAPTCHA Enterprise site key here (README: "App Check").
+// Empty = App Check off. The Android app doesn't use it: reCAPTCHA can't run inside the app's built-in browser.
+const APP_CHECK_SITE_KEY = "";
+const APP_CHECK_SDK = "https://cdn.jsdelivr.net/npm/firebase@12.19.0/firebase-app-check-compat.js";
 const FIREBASE_SDK = [
   "https://cdn.jsdelivr.net/npm/firebase@12.19.0/firebase-app-compat.js",
   "https://cdn.jsdelivr.net/npm/firebase@12.19.0/firebase-auth-compat.js",
@@ -658,6 +675,12 @@ const Cloud = (() => {
       if(!enabled) return false;
       for(const src of FIREBASE_SDK) await loadScript(src);
       firebase.initializeApp(FIREBASE_CONFIG);
+      if(APP_CHECK_SITE_KEY && !IN_APP){          // must start before Auth and Firestore make any request
+        try{
+          await loadScript(APP_CHECK_SDK);
+          firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY), true);
+        }catch(e){ console.warn("App Check didn't start", e); }
+      }
       auth = firebase.auth(); db = firebase.firestore();
       return true;
     })().catch(e => { console.warn(e); status = "offline"; return false; });
@@ -696,9 +719,16 @@ const Cloud = (() => {
     "auth/wrong-password":"Email or password is wrong.",
     "auth/user-not-found":"No account uses this email. Create one instead.",
     "auth/too-many-requests":"Too many tries. Wait a few minutes, then try again.",
-    "auth/network-request-failed":"No internet connection. Check it and try again."
+    "auth/network-request-failed":"No internet connection. Check it and try again.",
+    "auth/popup-blocked":"Your browser blocked the sign-in window. Allow pop-ups for this site, then try again.",
+    "auth/account-exists-with-different-credential":"An account already uses this email with a different sign-in method. Use the button or email form you signed up with.",
+    "auth/operation-not-allowed":"This sign-in option isn't switched on yet. Use another one for now.",
+    "auth/unauthorized-domain":"Sign-in isn't set up for this web address yet. Use guest mode for now.",
+    "auth/requires-recent-login":"For your safety, sign out and sign back in, then try again.",
+    "auth/user-disabled":"This account has been turned off. Contact the game's owner for help."
   };
   const nice = e => ERR[e && e.code] || (e && e.message) || "Something went wrong. Try again.";
+  const QUIET = ["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"];
   return {
     enabled, init, currentUser, pull, push, queuePush, nice,
     get user(){ return user; }, set user(u){ user = u; status = u ? "synced" : "local"; },
@@ -709,6 +739,26 @@ const Cloud = (() => {
     async reset(email){ await init(); await auth.sendPasswordResetEmail(email); },
     async resend(){ if(user) await user.sendEmailVerification(); },
     async refresh(){ if(user){ await user.reload(); user = auth.currentUser; } return user; },
+    // Google or Facebook in a pop-up window. Returns {user, isNew}, or null if the player closed the window.
+    async signInWith(provider){
+      await init();
+      const p = provider === "google" ? new firebase.auth.GoogleAuthProvider() : new firebase.auth.FacebookAuthProvider();
+      if(provider === "facebook") p.addScope("email");
+      if(provider === "google") p.setCustomParameters({prompt: "select_account"});
+      try{ const r = await auth.signInWithPopup(p); return {user: r.user, isNew: !!(r.additionalUserInfo && r.additionalUserInfo.isNewUser)}; }
+      catch(e){ if(QUIET.includes(e.code)) return null; throw e; }
+    },
+    usesPassword(){ return !!(user && (user.providerData || []).some(d => d.providerId === "password")); },
+    async deleteAccount(){
+      if(!user) return;
+      clearTimeout(timer);
+      // Firebase only deletes accounts signed in within the last few minutes; check first so nothing is half-deleted.
+      const signedIn = Date.parse(user.metadata.lastSignInTime || 0);
+      if(Date.now() - signedIn > 4 * 60 * 1000) throw {code: "auth/requires-recent-login"};
+      await db.collection("players").doc(user.uid).delete();
+      await user.delete();
+      user = null; status = "local";
+    },
     async signOut(){ clearTimeout(timer); if(user) await push(); if(auth) await auth.signOut(); user = null; status = "local"; }
   };
 })();
@@ -739,6 +789,8 @@ const I = {
  x:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
  android:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22A11.4 11.4 0 0 0 12 8.08c-1.77 0-3.43.39-4.92 1.06L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>`,
  download:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`,
+ google:`<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`,
+ facebook:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M15.1 15.5l.5-3.5h-3.3V9.8c0-1 .5-1.9 2-1.9h1.5v-3s-1.4-.2-2.7-.2c-2.8 0-4.6 1.7-4.6 4.7V12H5.4v3.5h3.1V24h3.8v-8.5z"/></svg>`,
  user:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
  timer:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>`,
  chevron:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
@@ -910,6 +962,8 @@ async function enterAccount(u, carryGuest){
 }
 function afterLogin(){ if(!S.diffChosen) renderDifficulty(true); else { renderMap(); checkApk(); } window.scrollTo(0,0); }
 
+// Pop-up sign-in doesn't work inside the Android app's built-in browser, so the app offers email only.
+const socialList = () => IN_APP ? [] : SOCIAL_SIGN_IN.filter(p => p === "google" || p === "facebook");
 function renderAuth(tab, fromGuest){
   run = null;
   const up = tab==="signup";
@@ -917,6 +971,9 @@ function renderAuth(tab, fromGuest){
     <div class="logo">${I.snake}<div>Python <span>Quest</span></div></div>
     <h1 class="gate-title">${up ? "Create your account" : "Welcome back"}</h1>
     <p class="panel-note">${up ? "Your progress saves to your account, so you can carry on from any phone or computer." : "Sign in to carry on where you left off."}</p>
+    ${socialList().length ? `<div class="social">${socialList().map(p=>`<button type="button" class="social-btn ${p}" data-p="${p}">${I[p]}<span>Continue with ${p==="google"?"Google":"Facebook"}</span></button>`).join("")}</div>
+      <p class="form-msg" id="socialMsg" role="status" aria-live="polite"></p>
+      <div class="or"><span>or use your email</span></div>` : ""}
     <div class="seg two" role="tablist"><button role="tab" aria-selected="${up}" class="${up?'on':''}" id="tabUp">Create account</button><button role="tab" aria-selected="${!up}" class="${up?'':'on'}" id="tabIn">Sign in</button></div>
     <form id="authForm" class="form" novalidate>
       ${up ? `<label class="field"><span>Your name</span><input id="fName" autocomplete="name" maxlength="40" required placeholder="e.g. Ada"></label>` : ""}
@@ -926,13 +983,25 @@ function renderAuth(tab, fromGuest){
       <button class="cta" id="authGo" type="submit">${up ? "Create account" : "Sign in"}</button>
       ${up ? "" : `<button type="button" class="linkbtn" id="forgot">Forgot password?</button>`}
     </form>
-    <div class="gate-foot">${fromGuest ? `<button class="linkbtn" id="back">Back to the game</button>` : `<button class="btn" id="guest">Play as guest</button><small>Guest progress stays on this device only. You can create an account later and keep it.</small>`}</div>
+    <div class="gate-foot">${fromGuest ? `<button class="linkbtn" id="back">Back to the game</button>` : `<button class="btn" id="guest">Play as guest</button><small>Guest progress stays on this device only. You can create an account later and keep it.</small>`}
+      <a class="linkbtn" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></div>
   </div></div>`;
   window.scrollTo(0,0);
   const msg = (t, ok) => { const m = document.getElementById("authMsg"); m.textContent = t; m.className = "form-msg" + (ok ? " ok" : t ? " bad" : ""); };
   document.getElementById("tabUp").onclick = () => renderAuth("signup", fromGuest);
   document.getElementById("tabIn").onclick = () => renderAuth("signin", fromGuest);
   const g = document.getElementById("guest"); if(g) g.onclick = enterGuest;
+  app.querySelectorAll(".social-btn").forEach(btn => btn.onclick = async () => {
+    const sm = document.getElementById("socialMsg"); sm.textContent = ""; sm.className = "form-msg";
+    const all = app.querySelectorAll(".social-btn"); all.forEach(x => x.disabled = true);
+    const label = btn.querySelector("span"), was = label.textContent; label.textContent = "Waiting for the sign-in window…";
+    try{
+      const r = await Cloud.signInWith(btn.dataset.p);
+      if(!r){ all.forEach(x => x.disabled = false); label.textContent = was; return; }   // window closed: stay here
+      await enterAccount(r.user, r.isNew);      // a brand-new account keeps the progress made as a guest
+      toast(r.isNew ? `Welcome, ${(r.user.displayName || "").split(" ")[0] || "player"}!` : "Signed in. Progress synced.");
+    }catch(e){ sm.textContent = Cloud.nice(e); sm.className = "form-msg bad"; all.forEach(x => x.disabled = false); label.textContent = was; }
+  });
   const b = document.getElementById("back"); if(b) b.onclick = renderProfile;
   const f = document.getElementById("forgot");
   if(f) f.onclick = async () => {
@@ -993,6 +1062,10 @@ function syncLine(){
   if(!Cloud.user) return Cloud.enabled ? "Saved on this device only." : "Saved on this device only. Online accounts aren't switched on for this game yet.";
   return {synced:"Saved to your account.", saving:"Saving to your account…", offline:"Offline. Your progress is safe here and will sync when you reconnect.", local:"Saved on this device."}[Cloud.status] || "";
 }
+function signInMethod(u){
+  const ids = (u.providerData || []).map(d => d.providerId);
+  return ids.includes("google.com") ? "Google" : ids.includes("facebook.com") ? "Facebook" : "Email";
+}
 function renderProfile(){
   run = null;
   const u = Cloud.user, r = rankOf(S.xp);
@@ -1003,10 +1076,10 @@ function renderProfile(){
     <section class="card profile-head">
       <span class="avatar big" aria-hidden="true">${initial() || I.user}</span>
       <div><h2>${esc(u ? (u.displayName || "Player") : "Guest player")}</h2>
-        <p class="panel-note">${u ? esc(u.email) : "Not signed in"}</p>
+        <p class="panel-note">${u ? esc(u.email || "No email shared") + ` · ${signInMethod(u)}` : "Not signed in"}</p>
         <p class="sync ${Cloud.status}" id="syncLine">${syncLine()}</p></div>
     </section>
-    ${u && !u.emailVerified ? `<section class="notice"><b>Verify your email.</b> We sent a link to ${esc(u.email)}. It protects your account if you forget your password.
+    ${u && Cloud.usesPassword() && !u.emailVerified ? `<section class="notice"><b>Verify your email.</b> We sent a link to ${esc(u.email)}. It protects your account if you forget your password.
       <span class="tools"><button class="btn" id="resend">Send the link again</button><button class="btn" id="verified">I've verified it</button></span></section>` : ""}
     <section class="card">
       <div class="tally">
@@ -1022,12 +1095,14 @@ function renderProfile(){
       <div class="row-between"><span><b>${D().label}</b> <span class="panel-note">· ${D().hearts} hearts · ${D().mult}× XP</span></span><button class="btn" id="chDiff">Change</button></div>
     </section>
     <section class="card"><h3 class="section-label">Account</h3>
-      ${u ? `<button class="btn" id="signout">Sign out</button>`
+      ${u ? `<div class="tools"><button class="btn" id="signout">Sign out</button></div>
+        <div class="danger" id="delArea"><button class="linkbtn" id="delAcct">Delete my account</button></div>`
         : Cloud.enabled ? `<p class="panel-note">Create an account to save your progress online and play on any device. Everything you've earned as a guest comes with you.</p>
           <div class="tools"><button class="btn run" id="mkAcct">Create account</button><button class="btn" id="signin">Sign in</button></div>`
         : `<p class="panel-note">Online accounts aren't switched on for this game yet, so progress is saved on this device.</p>`}
       <div class="danger" id="resetArea"><button class="linkbtn" id="reset">Reset progress</button></div>
     </section>
+    <p class="footer-note"><a class="linkbtn" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>
   </div>`;
   window.scrollTo(0,0);
   document.getElementById("back").onclick = () => { renderMap(); window.scrollTo(0,0); };
@@ -1035,6 +1110,17 @@ function renderProfile(){
   const on = (id, f) => { const el = document.getElementById(id); if(el) el.onclick = f; };
   on("mkAcct", () => renderAuth("signup", true));
   on("signin", () => renderAuth("signin", true));
+  on("delAcct", () => {
+    document.getElementById("delArea").innerHTML = `<b>Delete your account?</b> This removes your sign-in and all progress saved online, for good.
+      <span class="tools"><button class="btn danger-btn" id="delYes">Delete account</button><button class="btn" id="delNo">Keep it</button></span><p class="form-msg bad" id="delMsg"></p>`;
+    on("delNo", renderProfile);
+    on("delYes", async () => {
+      const yes = document.getElementById("delYes"); yes.disabled = true; yes.textContent = "Deleting…";
+      try{ const key = storeKey; await Cloud.deleteAccount(); try{ localStorage.removeItem(key); }catch(e){}
+        setMode(null); storeKey = KEY; S = loadLocal(KEY); toast("Account deleted"); renderAuth("signup"); }
+      catch(e){ document.getElementById("delMsg").textContent = Cloud.nice(e); yes.disabled = false; yes.textContent = "Delete account"; }
+    });
+  });
   on("signout", async () => { await Cloud.signOut(); setMode(null); storeKey = KEY; S = loadLocal(KEY); toast("Signed out"); renderAuth("signin"); });
   on("resend", async () => { try{ await Cloud.resend(); toast("Verification email sent"); }catch(e){ toast(Cloud.nice(e)); } });
   on("verified", async () => { try{ const v = await Cloud.refresh(); toast(v && v.emailVerified ? "Email verified" : "Not verified yet. Open the link in the email first."); renderProfile(); }catch(e){ toast(Cloud.nice(e)); } });

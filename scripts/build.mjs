@@ -38,9 +38,12 @@ const site = join(root, "site");
 fresh(site);
 writeFileSync(join(site, "index.html"), page(headPart, bodyPart));
 copyFileSync(join(root, "assets/icon-512.png"), join(site, "icon.png"));
+const privacy = readFileSync(join(root, "src/privacy.html"), "utf8");
+if (privacy.includes("CONTACT_EMAIL")) console.warn("warning: src/privacy.html still says CONTACT_EMAIL — put your contact email there before going live");
+writeFileSync(join(site, "privacy.html"), privacy);
 const apk = join(root, "python-quest.apk");
 if (existsSync(apk)) { copyFileSync(apk, join(site, "python-quest.apk")); console.log("site: included python-quest.apk"); }
-else console.log("site: no python-quest.apk yet — the download card will say 'Coming soon' until you add it");
+else if (!/const APK_URL = "https?:/.test(src)) console.log("site: no python-quest.apk yet — the download card will say 'Coming soon' until you add it");
 
 /* ---------- Android app ---------- */
 const www = join(root, "www");
@@ -77,4 +80,5 @@ for (const must of ["const IN_APP = true;", '"vendor/skulpt.min.js"', '"vendor/s
 if (!appHead.includes("fonts/fonts.css")) throw new Error("Android build: could not swap the Google Fonts link");
 writeFileSync(join(www, "index.html"), page(appHead, appBody));
 copyFileSync(join(root, "assets/icon-512.png"), join(www, "icon.png"));
+writeFileSync(join(www, "privacy.html"), privacy);
 console.log("built site/ (website) and www/ (Android app)");
