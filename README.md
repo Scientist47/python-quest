@@ -13,7 +13,11 @@ The whole game is one HTML file with no server or sign-up. This project also wra
 - **Boss fights** at the end of four worlds. Each one combines everything taught so far.
 - **Three difficulty levels:** Beginner, Intermediate and Expert.
 - **Practice Arena.** Questions are generated fresh every round and weighted toward the levels you've missed most.
-- **Game systems:** hearts, 1–3 stars per level, XP and ranks, daily streaks, combos and 18 trophies.
+- **Game systems:** hearts, 1–3 stars per level, XP and ranks, day streaks with streak freezes, combos and 22 trophies.
+- **Daily challenge.** Five new questions every day for bonus XP, with its own streak.
+- **Leaderboard.** Weekly and all-time XP rankings for signed-in players, showing only a display name they choose.
+- **Code playground.** Write and run any Python, including programs that ask questions with `input()`, and save up to 30 programs.
+- **Certificates.** A certificate image for each finished section, with the player's name, date, stars and difficulty.
 - **Email accounts with cloud saves.** Players can continue on any device, or play as a guest.
 - **Three course sections** (Foundations, Core Skills, Advanced) that group the worlds and unlock in order.
 - **A lesson timer.** Finishing faster than the target time earns bonus XP.
@@ -97,6 +101,51 @@ Practice unlocks after you clear your first level.
   - Quiz XP is 5 × your combo, up to 5×.
   - A wrong answer resets the combo to zero.
 - **No hearts:** practice never ends early.
+
+### Daily challenge
+
+The daily challenge unlocks after you clear your first level.
+
+- **Questions:** 5 new questions each day, generated from the levels you've cleared.
+- **Resuming:** leave part way through and you come back to the same questions where you stopped.
+- **XP:** 10 for each correct answer, plus 25 for a perfect score. Both are multiplied by your difficulty.
+- **Challenge streak:** finishing on consecutive days builds a separate challenge streak. Seven in a row earns the **Seven Sunrises** trophy.
+- **New challenge:** a new one arrives at midnight, your time.
+
+### Streak freezes
+
+Playing anything (a level, practice or the daily challenge) keeps your day streak going.
+
+- **Earning:** every 7 days in a row earns a **streak freeze**, up to 2 at a time.
+- **Using:** if you miss a day, a freeze is used automatically and the streak carries on. Missing two days uses two freezes.
+- **On the map:** the flame on the streak chip is dim until you've played today. Your freezes show next to it.
+
+### Leaderboard
+
+Signed-in players appear on two boards: **This week** and **All time**. Each lists the top 50.
+
+- **What's shown:** only a display name and XP. The name defaults to the player's first name and can be changed or hidden in the profile.
+- **Weekly reset:** weeks start on Monday at 00:00 UTC.
+- **Guests:** they see an invitation to create an account. Everything they've earned comes with them.
+- **Setup:** the leaderboard needs the updated `firestore.rules` (see "Setting up accounts"). Until those rules are published, the screen says the leaderboard isn't switched on yet.
+- **Honesty:** scores are reported by each player's own device, and the rules only check that they're sensible numbers. Treat the leaderboard as friendly competition, not proof of skill.
+
+### Code playground
+
+The playground is a free editor for any Python the game's engine supports.
+
+- **Running code:** **Run** shows output as it's printed, and `input()` asks for an answer in the output area.
+- **Limits:** programs stop after 15 seconds, and **Stop** ends one early.
+- **Saving:** save up to 30 programs of up to 10,000 characters each. Signed-in players get them on every device.
+- **Examples:** Hello, Guess the number, Times table and Shopping list.
+
+### Certificates
+
+Finishing every level in a section earns a certificate.
+
+- **Where:** find it in that section on the map, on the level result screen, and in the profile.
+- **What it shows:** the player's name (editable), the section and its worlds, the date it was finished, levels, stars and the lowest difficulty used across the section.
+- **Saving it:** on the website, **Download image** saves a PNG. In the Android app, take a screenshot or use the website.
 
 ### Ranks
 
@@ -278,7 +327,7 @@ Accounts use [Firebase](https://firebase.google.com), Google's free service for 
 3. **Create the database:**
    1. Open **Databases & Storage → Firestore → Create database**.
    2. Pick a location near your players, e.g. `europe-west`, and start in **production mode**.
-   3. Open the **Rules** tab, replace everything with the contents of `firestore.rules` from this project, and click **Publish**.
+   3. Open the **Rules** tab, replace everything with the contents of `firestore.rules` from this project, and click **Publish**. Do this again whenever `firestore.rules` changes. The leaderboard needs the version that includes `leaderboard` and `weekly`.
 4. **Get your settings:**
    1. Click the gear icon, then **Project settings → General → Your apps**, and click the web icon `</>`.
    2. Name the app `Python Quest` and click **Register app**. Leave "Firebase Hosting" unticked.
@@ -382,7 +431,7 @@ You'll also need a Google Play developer account. Use the same signing key.
 
 ## Saved progress
 
-Progress includes XP, stars, best difficulty and best time per level, weak spots, trophies, streak and the chosen difficulty.
+Progress includes XP (all-time and this week), stars, best difficulty and best time per level, weak spots, trophies, streaks and streak freezes, the daily challenge, saved programs, certificate dates and name, leaderboard settings and the chosen difficulty.
 
 - **Guests:** saved in the browser's `localStorage` under `pyquest.v1`, on that device only.
 - **Signed-in players:** saved on the device under `pyquest.v1.u.<account id>`, and in Firestore at `players/<account id>`.

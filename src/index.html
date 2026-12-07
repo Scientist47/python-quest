@@ -211,6 +211,74 @@ textarea.editor:focus{outline:none}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 #socialMsg:empty{display:none}
 .danger-btn{background:var(--bad);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--bad) 60%,#000)}
+/* streak chip, tiles, daily challenge */
+#dscore{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#dscore svg{width:16px;height:16px;flex:none}
+.chip.cold svg:first-child{opacity:.45}
+.chip .freeze{display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding-left:6px;border-left:1px solid var(--line);color:var(--blue);font-size:.85rem}
+.chip .freeze svg{width:14px;height:14px}
+.rank .linkbtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:.88rem}
+.rank .linkbtn:hover{text-decoration:underline}
+.daily .pr-icon{background:var(--yellow);color:var(--yellow-ink)}
+.daily.locked .pr-icon,.daily.done .pr-icon{background:var(--surface-2);color:var(--muted)}
+.daily .cta{padding:12px;font-size:.95rem}
+.daily-streak{margin:0;display:flex;align-items:center;gap:6px;font-weight:800;font-size:.88rem;color:#C9610F}
+.daily-streak svg{width:16px;height:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.tile{display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-bottom-width:3px;border-radius:16px;padding:12px 14px}
+.tile:hover{border-color:var(--blue)}
+.tile > span:last-child{display:grid;min-width:0}
+.tile b{font-size:1rem}
+.tile small{color:var(--muted);font-size:.85rem}
+.tile-icon{width:42px;height:42px;border-radius:12px;background:var(--surface-2);color:var(--blue);display:grid;place-items:center;flex:none}
+.tile-icon svg{width:24px;height:24px}
+/* leaderboard */
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.lb li.me{outline:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--surface))}
+.lb .lb-rank{font-family:var(--f-display);font-size:1.05rem;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.lb .podium .lb-rank{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;justify-self:center;color:#3A2B00}
+.lb .p0 .lb-rank{background:#FFC928} .lb .p1 .lb-rank{background:#D5DCE6} .lb .p2 .lb-rank{background:#E7B58A}
+.lb .lb-name{font-weight:800;min-width:0;overflow-wrap:anywhere}
+.lb .lb-name small{color:var(--muted);font-weight:700}
+.lb .lb-xp{font-weight:800;font-variant-numeric:tabular-nums}
+.lb.mine{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.empty{display:grid;justify-items:center;text-align:center;gap:10px;padding-block:12px}
+.empty > svg{width:44px;height:44px;color:var(--blue)}
+.empty p{margin:0;max-width:44ch}
+.card > .seg.two{margin-bottom:4px}
+/* playground */
+.play-head{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.play-head .grow{flex:1 1 220px}
+.field input:disabled{opacity:.6}
+textarea.editor.tall{min-height:280px}
+.console.play{white-space:pre-wrap;max-height:360px;overflow:auto}
+.console-in{font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px solid var(--blue);outline:none;min-width:8ch;width:60%;padding:0 2px}
+.snips{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
+.snips li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.snips li.cur{outline:2px solid var(--blue)}
+.snip-open{flex:1;min-width:0;text-align:left;background:none;border:0;display:grid;padding:0}
+.snip-open b{overflow-wrap:anywhere}
+.snip-open small{color:var(--muted);font-size:.82rem}
+.snips .confirm{width:100%;font-size:.88rem;color:var(--bad)}
+.btn svg{flex:none}
+/* certificates */
+.cert-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--yellow) 20%,var(--surface));border-radius:14px;padding:10px 12px;margin-bottom:6px}
+.cert-row > span{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
+.cert-row svg{width:22px;height:22px;flex:none;color:#B98A00}
+.cert-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.cert-frame canvas{display:block;width:100%;height:auto;aspect-ratio:1600/1130;max-width:100%}
+.newbadge.cert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.newbadge.cert svg{width:20px;height:20px}
+.card ul.certs,.card ul.snips{list-style:none;padding-left:0}
+.certs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.certs li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.certs li > span{display:flex;align-items:center;gap:10px;min-width:0}
+.certs li > span > span{display:grid}
+.certs svg{width:22px;height:22px;flex:none;color:var(--muted)}
+.certs small{color:var(--muted);font-size:.82rem}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700}
+.switch input{width:20px;height:20px;accent-color:var(--blue)}
 /* sections */
 details.section{margin-top:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:0 14px}
 details.section[open]{padding-bottom:14px}
@@ -624,9 +692,18 @@ const BADGES = [
  {id:"practice5",name:"Sharpened", desc:"Finish 5 practice rounds", m:"P5"},
  {id:"combo8", name:"Hot Hands", desc:"Get 8 answers in a row right in practice", m:"×8"},
  {id:"ironwill",name:"Iron Will", desc:"Defeat any boss on Expert", m:"EXP"},
- {id:"grandmaster",name:"Grandmaster", desc:"Clear every level on Expert", m:"GM"}
+ {id:"grandmaster",name:"Grandmaster", desc:"Clear every level on Expert", m:"GM"},
+ {id:"daily7", name:"Seven Sunrises", desc:"Finish the daily challenge 7 days in a row", m:"7D"},
+ {id:"tinkerer",name:"Tinkerer", desc:"Save your first program in the code playground", m:"CODE"},
+ {id:"certified",name:"Certified", desc:"Earn your first section certificate", m:"CERT"},
+ {id:"graduate",name:"Graduate", desc:"Earn all three section certificates", m:"GRAD"}
 ];
-function fresh(){ return {xp:0, done:{}, best:{}, times:{}, miss:{}, badges:[], streak:0, last:null, diff:1, diffChosen:false, practiced:0, updated:0}; }
+function fresh(){ return {xp:0, done:{}, best:{}, times:{}, miss:{}, badges:[], streak:0, last:null, diff:1, diffChosen:false, practiced:0, updated:0,
+  week:null,                         // {id:"2026-W50", xp} XP earned this leaderboard week
+  daily:null, dailyStreak:0, dailyLast:null, freezes:0,
+  snippets:[], snippetsDeleted:[], playDraft:null,
+  certs:{}, certName:"",
+  lbShow:true, lbName:"", lbWeeks:[]}; }
 // Progress is stored per player: guests under KEY, signed-in players under KEY + their account id.
 let storeKey = KEY;
 function loadLocal(key){
@@ -660,6 +737,20 @@ function mergeProgress(a, b){
   m.practiced = Math.max(a.practiced||0, b.practiced||0);
   m.updated = Math.max(a.updated||0, b.updated||0);
   m.resetAt = Math.max(a.resetAt||0, b.resetAt||0);
+  // leaderboard week: same week keeps the larger XP, otherwise the later week wins
+  const wa = a.week, wb = b.week;
+  m.week = !wa ? (wb||null) : !wb ? wa : wa.id===wb.id ? {id:wa.id, xp:Math.max(wa.xp,wb.xp)} : (wa.id > wb.id ? wa : wb);
+  const da = a.daily, db_ = b.daily;
+  m.daily = !da ? (db_||null) : !db_ ? da : da.day!==db_.day ? (da.day > db_.day ? da : db_) : ((da.done?99:da.idx||0) >= (db_.done?99:db_.idx||0) ? da : db_);
+  const dl = (a.dailyLast||"") >= (b.dailyLast||"") ? a : b; m.dailyStreak = dl.dailyStreak||0; m.dailyLast = dl.dailyLast||null;
+  m.freezes = newer.freezes||0;
+  m.snippetsDeleted = [...new Set([...(a.snippetsDeleted||[]), ...(b.snippetsDeleted||[])])].slice(-200);
+  const sn = {}; for(const x of [...(a.snippets||[]), ...(b.snippets||[])]) if(!m.snippetsDeleted.includes(x.id) && (!sn[x.id] || x.updated > sn[x.id].updated)) sn[x.id] = x;
+  m.snippets = Object.values(sn).sort((x,y)=>y.updated-x.updated).slice(0, SNIPPET_MAX);
+  m.playDraft = newer.playDraft || null;
+  m.certs = Object.assign({}, b.certs); for(const [k,v] of Object.entries(a.certs||{})) m.certs[k] = m.certs[k] && m.certs[k] < v ? m.certs[k] : v;
+  m.certName = newer.certName || ""; m.lbShow = newer.lbShow !== false; m.lbName = newer.lbName || "";
+  m.lbWeeks = [...new Set([...(a.lbWeeks||[]), ...(b.lbWeeks||[])])];
   return m;
 }
 
@@ -701,12 +792,46 @@ const Cloud = (() => {
   }
   async function push(){
     if(!user) return;
+    const w = weekId();
+    if(S.lbShow!==false && weekXP()>0 && !(S.lbWeeks||[]).includes(w)) S.lbWeeks = [...(S.lbWeeks||[]), w];   // remembered so these entries can be deleted later
     try{
       await ref().set({ name: user.displayName || "", email: user.email, progress: JSON.parse(JSON.stringify(S, (k,v) => v===Infinity ? null : v)),
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
       status = "synced"; lastSync = Date.now();
     }catch(e){ status = "offline"; }
     notify();
+    if(status === "synced") await syncScores();
+  }
+  /* ---------- leaderboard ----------
+     leaderboard/{uid}             {name, xp}   all-time XP
+     weekly/{week}/scores/{uid}    {name, xp}   XP earned that week
+     Only names and XP are public (to signed-in players); see firestore.rules. */
+  const scoreName = () => (S.lbName || (user && user.displayName || "").trim().split(/\s+/)[0] || "Player").slice(0, 20);
+  let lbState = "unknown";                // "ok" | "off" (rules not published yet) | "error"
+  async function syncScores(){
+    if(!user) return;
+    const lb = db.collection("leaderboard").doc(user.uid), w = weekId();
+    try{
+      if(S.lbShow === false){ await removeScores(); return; }
+      const stamp = firebase.firestore.FieldValue.serverTimestamp(), name = scoreName();
+      if(S.xp > 0) await lb.set({name, xp: Math.round(S.xp), updatedAt: stamp});
+      if(weekXP() > 0) await db.collection("weekly").doc(w).collection("scores").doc(user.uid).set({name, xp: Math.round(weekXP()), updatedAt: stamp});
+      lbState = "ok";
+    }catch(e){ lbState = e && e.code === "permission-denied" ? "off" : "error"; console.warn("leaderboard", e); }
+  }
+  async function removeScores(){
+    if(!user) return;
+    const weeks = [...new Set([...(S.lbWeeks||[]), weekId()])];
+    await db.collection("leaderboard").doc(user.uid).delete();
+    for(const w of weeks) await db.collection("weekly").doc(w).collection("scores").doc(user.uid).delete();
+  }
+  async function leaderboard(kind){
+    await init();
+    const col = kind === "week" ? db.collection("weekly").doc(weekId()).collection("scores") : db.collection("leaderboard");
+    const snap = await col.orderBy("xp", "desc").limit(50).get();
+    const rows = []; snap.forEach(d => { const v = d.data(); rows.push({uid: d.id, name: String(v.name || "Player").slice(0,20), xp: Number(v.xp) || 0}); });
+    lbState = "ok";
+    return rows;
   }
   function queuePush(){ if(!user) return; status = "saving"; notify(); clearTimeout(timer); timer = setTimeout(push, 1200); }
   function notify(){ listeners.forEach(f => { try{ f(status); }catch(e){} }); }
@@ -730,7 +855,8 @@ const Cloud = (() => {
   const nice = e => ERR[e && e.code] || (e && e.message) || "Something went wrong. Try again.";
   const QUIET = ["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"];
   return {
-    enabled, init, currentUser, pull, push, queuePush, nice,
+    enabled, init, currentUser, pull, push, queuePush, nice, syncScores, leaderboard, scoreName,
+    get lbState(){ return lbState; },
     get user(){ return user; }, set user(u){ user = u; status = u ? "synced" : "local"; },
     get status(){ return status; }, get lastSync(){ return lastSync; },
     onStatus(f){ listeners.push(f); },
@@ -755,6 +881,7 @@ const Cloud = (() => {
       // Firebase only deletes accounts signed in within the last few minutes; check first so nothing is half-deleted.
       const signedIn = Date.parse(user.metadata.lastSignInTime || 0);
       if(Date.now() - signedIn > 4 * 60 * 1000) throw {code: "auth/requires-recent-login"};
+      try{ await removeScores(); }catch(e){ console.warn("leaderboard cleanup", e); }   // fine if the leaderboard rules aren't published yet
       await db.collection("players").doc(user.uid).delete();
       await user.delete();
       user = null; status = "local";
@@ -764,9 +891,42 @@ const Cloud = (() => {
 })();
 const D = () => DIFFS[S.diff] || DIFFS[1];
 function dstr(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+const dayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function daysSince(str){                 // whole days from a saved date ("2026-12-7" or "2026-12-07") to today
+  if(!str) return Infinity;
+  const [y,m,d] = str.split("-").map(Number), then = new Date(y, m-1, d), now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((now - then) / 864e5);
+}
+const MAX_FREEZES = 2;
+let streakNote = "";                     // shown once on the next result screen
+// A missed day uses a streak freeze, if there's one, instead of resetting the streak.
 function touchStreak(){
   const t=dstr(new Date()); if(S.last===t) return;
-  S.streak = (S.last===dstr(new Date(Date.now()-864e5))) ? S.streak+1 : 1; S.last=t;
+  const gap = daysSince(S.last), missed = gap - 1;
+  if(gap===1) S.streak += 1;
+  else if(missed>0 && missed<=(S.freezes||0) && S.streak>0){ S.freezes -= missed; S.streak += 1;
+    streakNote = `${missed===1 ? "A streak freeze" : `${missed} streak freezes`} kept your ${S.streak - 1}-day streak alive.`; }
+  else S.streak = 1;
+  S.last = t;
+  if(S.streak>=3) award("streak3");
+  if(S.streak%7===0 && (S.freezes||0)<MAX_FREEZES){ S.freezes = (S.freezes||0)+1; streakNote = (streakNote ? streakNote+" " : "") + `${S.streak} days in a row earns a streak freeze. It protects your streak if you miss a day.`; }
+}
+// The streak shown on screen: zero once it can no longer be saved by freezes.
+const liveStreak = () => daysSince(S.last) <= 1 + (S.freezes||0) ? S.streak : 0;
+const playedToday = () => S.last === dstr(new Date());
+// Leaderboard weeks are ISO weeks in UTC, so every player's week starts at the same moment (Monday 00:00 UTC).
+function weekId(d=new Date()){
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), wd = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - wd);
+  const y = t.getUTCFullYear(), wk = Math.ceil(((t - Date.UTC(y,0,1)) / 864e5 + 1) / 7);
+  return `${y}-W${String(wk).padStart(2,"0")}`;
+}
+const weekXP = () => S.week && S.week.id===weekId() ? S.week.xp : 0;
+function addXP(n){
+  n = Math.round(n); if(!n) return;
+  S.xp += n;
+  const w = weekId(); if(!S.week || S.week.id!==w) S.week = {id:w, xp:0};
+  S.week.xp += n;
 }
 let freshBadges=[];
 function award(id){ if(!S.badges.includes(id)){ S.badges.push(id); freshBadges.push(id); } }
@@ -794,6 +954,12 @@ const I = {
  user:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
  timer:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>`,
  chevron:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+ trophy:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 21h8M9 17h6"/></svg>`,
+ code:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>`,
+ calendar:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>`,
+ snow:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>`,
+ award:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/></svg>`,
+ save:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>`,
  dumbbell:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>`,
  snake:`<svg viewBox="0 0 40 40" width="34" height="34"><path d="M8 30c0-6 6-6 12-6s12 0 12-6-6-6-10-6" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/><circle cx="22" cy="12" r="5.5" fill="var(--yellow)"/><circle cx="23.5" cy="10.8" r="1.3" fill="#162033"/></svg>`
 };
@@ -848,12 +1014,18 @@ function friendly(msg){
   if(/AttributeError/.test(m)) return `That object doesn't have what you asked for${at}. Check the name after the dot, and that you stored it with self. ${m.replace(/ on line \d+$/,"")}`;
   return m;
 }
-async function runPy(code){
+// o.output: called with each piece of printed text as it happens; o.input: async prompt => answer;
+// o.limit: time limit in ms; o.stopped: () => true to stop the program.
+async function runPy(code, o={}){
   if(engine!=="ready") return {ok:false, out:"", err: engine==="failed" ? "The Python engine couldn't load. Check your internet connection and reload." : "Python is still loading. Try again in a moment."};
   let out="";
-  Sk.configure({output:t=>{out+=t;}, __future__:Sk.python3, execLimit:3000,
+  Sk.configure({output:t=>{out+=t; if(o.output) o.output(t);}, __future__:Sk.python3, execLimit:o.limit||3000,
+    yieldLimit: o.output ? 100 : Number.POSITIVE_INFINITY,
+    inputfun: o.input ? (q => o.input(q)) : (() => { throw new Sk.builtin.RuntimeError("input() works in the code playground, not in lessons."); }),
+    inputfunTakesPrompt: true,
     read:x=>{ if(Sk.builtinFiles && Sk.builtinFiles.files[x]!==undefined) return Sk.builtinFiles.files[x]; throw "File not found: "+x; }});
-  try{ await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody("<stdin>",false,code,true)); return {ok:true,out,err:null}; }
+  const stopCheck = {"*": () => { if(o.stopped && o.stopped()) throw new Error("stopped"); }};
+  try{ await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody("<stdin>",false,code,true), stopCheck); return {ok:true,out,err:null}; }
   catch(e){ return {ok:false,out,err:friendly(e.toString())}; }
 }
 const norm = s => String(s).replace(/\r/g,"").split("\n").map(l=>l.replace(/\s+$/,"")).join("\n").trim();
@@ -1027,7 +1199,7 @@ function renderAuth(tab, fromGuest){
   };
 }
 
-function renderDifficulty(first){
+function renderDifficulty(first, back=renderProfile){
   run = null;
   const rows = [
     ["Hearts per level", d => String(d.hearts)],
@@ -1049,11 +1221,11 @@ function renderDifficulty(first){
       <span class="btn ${k===1?'run':''}">${!first && k===S.diff ? "Current" : "Choose " + d.label}</span></button>`).join("")}</div>
   </div></div>`;
   window.scrollTo(0,0);
-  const b = document.getElementById("back"); if(b) b.onclick = renderProfile;
+  const b = document.getElementById("back"); if(b) b.onclick = back;
   app.querySelectorAll(".diffcard").forEach(c => c.onclick = () => {
     S.diff = +c.dataset.d; S.diffChosen = true; save();
     toast(`Difficulty: ${D().label}`);
-    if(first){ renderMap(); checkApk(); } else renderProfile();
+    if(first){ renderMap(); checkApk(); } else back();
     window.scrollTo(0,0);
   });
 }
@@ -1086,11 +1258,22 @@ function renderProfile(){
         <div><b>${S.xp}</b><small>XP · ${RANKS[r][1]}</small></div>
         <div><b>${cleared}/${LEVELS.length}</b><small>Levels cleared</small></div>
         <div><b>${S.badges.length}/${BADGES.length}</b><small>Trophies</small></div>
-        <div><b>${S.streak}</b><small>Day streak</small></div>
+        <div><b>${liveStreak()}</b><small>Day streak</small></div>
+        <div><b>${S.freezes||0}/${MAX_FREEZES}</b><small>Streak freezes</small></div>
+        <div><b>${daysSince(S.dailyLast)<=1 ? S.dailyStreak||0 : 0}</b><small>Daily challenge streak</small></div>
         <div><b>${S.practiced||0}</b><small>Practice rounds</small></div>
-        <div><b>${timed}</b><small>Timed lessons</small></div>
+        <div><b>${(S.snippets||[]).length}</b><small>Saved programs</small></div>
       </div>
     </section>
+    <section class="card"><h3 class="section-label">Certificates</h3>
+      <ul class="certs">${SECTIONS.map((sec,si)=>{ const lv=LEVELS.filter(l=>sec.worlds.includes(l.world)), n=lv.filter(l=>S.done[l.id]!==undefined).length;
+        return `<li><span>${I.award}<span><b>Section ${si+1}: ${sec.name}</b><small>${S.certs[si] ? `Earned ${niceDate(S.certs[si])}` : `${n}/${lv.length} levels`}</small></span></span>${S.certs[si] ? `<button class="btn" data-cert="${si}">View</button>` : ""}</li>`; }).join("")}</ul>
+    </section>
+    ${u ? `<section class="card"><h3 class="section-label">Leaderboard</h3>
+      <label class="switch"><input type="checkbox" id="lbShow" ${S.lbShow!==false?"checked":""}><span>Show me on the leaderboard</span></label>
+      <label class="field"><span>Leaderboard name</span><input id="lbName" maxlength="20" placeholder="${esc(Cloud.scoreName())}" value="${esc(S.lbName||"")}" ${S.lbShow===false?"disabled":""}></label>
+      <p class="panel-note">Other signed-in players see this name and your XP. Your email is never shown.</p>
+    </section>` : ""}
     <section class="card"><h3 class="section-label">Difficulty</h3>
       <div class="row-between"><span><b>${D().label}</b> <span class="panel-note">· ${D().hearts} hearts · ${D().mult}× XP</span></span><button class="btn" id="chDiff">Change</button></div>
     </section>
@@ -1107,6 +1290,12 @@ function renderProfile(){
   window.scrollTo(0,0);
   document.getElementById("back").onclick = () => { renderMap(); window.scrollTo(0,0); };
   document.getElementById("chDiff").onclick = () => renderDifficulty(false);
+  app.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => renderCertificate(+b.dataset.cert, renderProfile));
+  const lbShow = document.getElementById("lbShow"), lbName = document.getElementById("lbName");
+  if(lbShow) lbShow.onchange = async () => { S.lbShow = lbShow.checked; lbName.disabled = !lbShow.checked; save();
+    try{ await Cloud.syncScores(); }catch(e){} toast(lbShow.checked ? "You're on the leaderboard" : "You're hidden from the leaderboard"); };
+  let lbT = null;
+  if(lbName) lbName.oninput = () => { clearTimeout(lbT); lbT = setTimeout(() => { S.lbName = lbName.value.trim().slice(0,20); save(); }, 600); };
   const on = (id, f) => { const el = document.getElementById(id); if(el) el.onclick = f; };
   on("mkAcct", () => renderAuth("signup", true));
   on("signin", () => renderAuth("signin", true));
@@ -1145,8 +1334,18 @@ async function checkApk(){
   if(!run && document.getElementById("profileBtn")) renderMap();   // only refresh if the map is showing
 }
 const openSections = new Set();
+function sectionDone(si){ return LEVELS.filter(l=>SECTIONS[si].worlds.includes(l.world)).every(l=>S.done[l.id]!==undefined); }
+// Records the date a section was first finished, and the certificate trophies. Returns newly finished section numbers.
+function checkCertificates(){
+  const fresh_ = [];
+  SECTIONS.forEach((sec,si)=>{ if(sectionDone(si) && !S.certs[si]){ S.certs[si] = dayKey(); fresh_.push(si); } });
+  const n = Object.keys(S.certs).length; if(n) award("certified"); if(n===SECTIONS.length) award("graduate");
+  return fresh_;
+}
+const niceDate = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, {day:"numeric", month:"long", year:"numeric"}); };
 function renderMap(){
   run = null;
+  if(checkCertificates().length) save();
   const r = rankOf(S.xp), next = RANKS[r+1];
   const pct = next ? Math.round((S.xp-RANKS[r][0])/(next[0]-RANKS[r][0])*100) : 100;
   const curIdx = LEVELS.findIndex((l,i)=>unlocked(i) && S.done[l.id]===undefined);
@@ -1154,19 +1353,16 @@ function renderMap(){
   const weak = cleared.filter(l=>(S.miss[l.id]||0)>0).sort((a,b)=>S.miss[b.id]-S.miss[a.id]).slice(0,3);
   let h = `<header class="topbar">
     <div class="logo">${I.snake}<div>Python <span>Quest</span></div></div>
-    <div class="stats"><span class="chip" title="Day streak">${I.flame}${S.streak}</span><span class="chip" title="Experience points">${I.bolt}${S.xp} XP</span>
+    <div class="stats"><span class="chip ${playedToday()?'':'cold'}" title="${playedToday() ? "Day streak" : "Play today to keep your streak"}">${I.flame}${liveStreak()}${S.freezes?`<span class="freeze" title="${S.freezes} streak freeze${S.freezes>1?"s":""}">${I.snow}${S.freezes}</span>`:""}</span><span class="chip" title="Experience points">${I.bolt}${S.xp} XP</span>
       <button class="avatar" id="profileBtn" aria-label="Profile${Cloud.user?`: ${esc(Cloud.user.displayName||Cloud.user.email)}`:" (guest)"}">${initial() || I.user}<span id="syncDot" class="sync-dot ${Cloud.user ? Cloud.status : "local"}"></span></button></div>
   </header>
   <section class="rank" aria-label="Your rank">
     <div class="rank-row"><span class="rank-title">${RANKS[r][1]}</span><span class="rank-sub">${next ? `${next[0]-S.xp} XP to ${next[1]}` : "Top rank reached"}</span></div>
     <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <div class="rank-row"><button class="linkbtn" id="diffLink"><span class="tag d${S.diff}">${D().label}</span> Change difficulty</button></div>
   </section>
   <div class="hub">
-    <section class="panel" aria-labelledby="diffLabel">
-      <h3 class="section-label" id="diffLabel">Difficulty</h3>
-      <div class="seg" role="radiogroup" aria-labelledby="diffLabel">${DIFFS.map((d,k)=>`<button role="radio" aria-checked="${k===S.diff}" class="${k===S.diff?'on':''} d${k}" data-d="${k}">${d.label}</button>`).join("")}</div>
-      <p class="panel-note">${D().desc}</p>
-    </section>
+    ${dailyCard()}
     <section class="panel practice ${cleared.length?'':'locked'}" aria-labelledby="prLabel">
       <div class="pr-head"><span class="pr-icon">${I.dumbbell}</span><div><h3 class="pr-title" id="prLabel">Practice Arena</h3>
         <p class="panel-note">${cleared.length ? `8 fresh questions from the ${cleared.length} level${cleared.length>1?"s":""} you've cleared. Build a combo for bonus XP.` : "Clear your first level to unlock practice."}</p></div></div>
@@ -1174,6 +1370,10 @@ function renderMap(){
       <button class="cta blue" id="practice" ${cleared.length?"":"disabled"}>Start practice</button>
     </section>
   </div>
+  <nav class="tiles" aria-label="More">
+    ${Cloud.enabled ? `<button class="tile" id="toBoard"><span class="tile-icon">${I.trophy}</span><span><b>Leaderboard</b><small>${weekXP()} XP this week</small></span></button>` : ""}
+    <button class="tile" id="toPlay"><span class="tile-icon">${I.code}</span><span><b>Code playground</b><small>${(S.snippets||[]).length ? `${S.snippets.length} saved program${S.snippets.length>1?"s":""}` : "Write and run your own Python"}</small></span></button>
+  </nav>
   ${IN_APP ? "" : `<section class="appcard" aria-labelledby="appLabel">
     <span class="pr-icon">${I.android}</span>
     <div class="appcard-text"><h3 class="pr-title" id="appLabel">Python Quest for Android</h3>
@@ -1189,7 +1389,8 @@ function renderMap(){
     h += `<details class="section ${open?'':'locked'} ${complete?'complete':''}" data-sec="${si}" ${expanded?'open':''}>
       <summary><div class="sec-text"><span class="sec-num">SECTION ${si+1}${complete?" · COMPLETE":""}</span><span class="sec-name">${sec.name}</span><span class="sec-desc">${open ? sec.desc : `Clear Section ${si} to unlock`}</span>
         <span class="sec-progress"><span class="bar"><i style="width:${Math.round(done/total*100)}%"></i></span><small>${done}/${total} levels</small></span></div>
-        <span class="sec-icon" aria-hidden="true">${open ? I.chevron : I.lock}</span></summary>`;
+        <span class="sec-icon" aria-hidden="true">${open ? I.chevron : I.lock}</span></summary>
+      ${complete ? `<div class="cert-row"><span>${I.award}<span>You finished ${sec.name}${S.certs[si] ? ` on ${niceDate(S.certs[si])}` : ""}.</span></span><button class="btn run" data-cert="${si}">View certificate</button></div>` : ""}`;
     sec.worlds.forEach(wi=>{
     const w = WORLDS[wi];
     const lvls = LEVELS.map((l,i)=>[l,i]).filter(([l])=>l.world===wi);
@@ -1216,8 +1417,12 @@ function renderMap(){
   app.querySelectorAll(".node").forEach(b=>b.onclick=()=>{
     const i=+b.dataset.lv; if(!unlocked(i)){ toast("Finish the level before this one to unlock it"); return; } startLevel(i);
   });
-  app.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{ S.diff=+b.dataset.d; save(); renderMap(); toast(`Difficulty set to ${D().label}`); });
+  document.getElementById("diffLink").onclick=()=>renderDifficulty(false, renderMap);
   document.getElementById("practice").onclick=startPractice;
+  const dl=document.getElementById("daily"); if(dl) dl.onclick=startDaily;
+  const tb=document.getElementById("toBoard"); if(tb) tb.onclick=()=>renderLeaderboard("week");
+  document.getElementById("toPlay").onclick=renderPlayground;
+  app.querySelectorAll("[data-cert]").forEach(b=>b.onclick=e=>{ e.preventDefault(); renderCertificate(+b.dataset.cert, renderMap); });
   document.getElementById("profileBtn").onclick=renderProfile;
   document.getElementById("toProfile").onclick=renderProfile;
   app.querySelectorAll("details.section").forEach(d=>d.addEventListener("toggle",()=>{
@@ -1227,7 +1432,286 @@ function renderMap(){
   }));
 }
 
-/* ===================== runs (levels and practice) ===================== */
+/* ===================== daily challenge ===================== */
+const DAILY_Q = 5, DAILY_POINTS = 10, DAILY_PERFECT = 25;
+const dailyPool = () => LEVELS.filter(l => S.done[l.id]!==undefined && GEN[l.id]);
+const today = () => S.daily && S.daily.day===dayKey() ? S.daily : null;
+function untilMidnight(){
+  const n = new Date(), m = new Date(n); m.setHours(24,0,0,0);
+  const mins = Math.max(1, Math.round((m - n) / 60000));
+  return mins >= 60 ? `${Math.floor(mins/60)}h ${mins%60}m` : `${mins}m`;
+}
+function dailyCard(){
+  const t = today(), ready = dailyPool().length > 0, mult = D().mult;
+  const streak = daysSince(S.dailyLast) <= 1 ? S.dailyStreak||0 : 0;
+  const body = !ready ? "Clear your first level to unlock the daily challenge."
+    : t && t.done ? `Done today: ${t.score}/${DAILY_Q} correct, +${t.earned} XP. A new challenge arrives in ${untilMidnight()}.`
+    : t ? `You've answered ${t.idx} of ${DAILY_Q}. Pick up where you left off.`
+    : `${DAILY_Q} new questions from the levels you've cleared. +${Math.round(DAILY_POINTS*mult)} XP each, +${Math.round(DAILY_PERFECT*mult)} for a perfect score.`;
+  const btn = !ready ? `<button class="cta" disabled>Locked</button>`
+    : t && t.done ? `<button class="cta" disabled>Come back tomorrow</button>`
+    : `<button class="cta" id="daily">${t ? `Continue (${t.idx}/${DAILY_Q})` : "Start today's challenge"}</button>`;
+  return `<section class="panel daily ${t&&t.done?'done':''} ${ready?'':'locked'}" aria-labelledby="dailyLabel">
+    <div class="pr-head"><span class="pr-icon">${I.calendar}</span><div><h3 class="pr-title" id="dailyLabel">Daily challenge</h3>
+      <p class="panel-note">${body}</p></div></div>
+    ${streak ? `<p class="daily-streak">${I.flame} ${streak}-day challenge streak</p>` : ""}
+    ${btn}
+  </section>`;
+}
+async function startDaily(){
+  const pool = dailyPool(); if(!pool.length) return;
+  let t = today();
+  if(!t){
+    app.innerHTML = `<div class="level"><article class="card result"><div class="kicker">Daily challenge</div><h2>Setting today's questions</h2><p class="engine">${engine==="loading"?"Loading Python…":"Generating questions…"}</p></article></div>`;
+    window.scrollTo(0,0);
+    if(await whenEngine()!=="ready"){ app.querySelector(".engine").textContent="The Python engine couldn't load, so the challenge can't be set. Check your connection and reload."; return; }
+    const steps = [], order = shuffle(pool);
+    for(let k=0; steps.length<DAILY_Q && k<DAILY_Q*3; k++){ const q = await genQuiz(order[k % order.length]); if(q) steps.push(q); }
+    if(!steps.length){ toast("Couldn't make today's questions. Try again."); renderMap(); return; }
+    // the questions are stored, so leaving and coming back resumes the same challenge
+    t = S.daily = {day: dayKey(), steps, idx: 0, score: 0, done: false};
+    save();
+  }
+  newRun({kind:"daily", title:"Daily challenge", steps: t.steps, step: t.idx});
+  renderStep(); window.scrollTo(0,0);
+}
+function renderDailyResult(){
+  const t = S.daily, d = run.d;
+  if(!t.done){
+    const perfect = t.score === t.steps.length;
+    t.earned = Math.round((t.score*DAILY_POINTS + (perfect ? DAILY_PERFECT : 0)) * d.mult);
+    t.done = true;
+    addXP(t.earned);
+    S.dailyStreak = daysSince(S.dailyLast) === 1 ? (S.dailyStreak||0) + 1 : 1;
+    S.dailyLast = dayKey();
+    if(S.dailyStreak >= 7) award("daily7");
+    touchStreak();
+    save();
+  }
+  const perfect = t.score === t.steps.length;
+  app.innerHTML = `<div class="level"><article class="card result">
+    <div class="kicker">Daily challenge · ${niceDate(t.day)}</div>
+    <h2>${perfect ? "Perfect score" : t.score >= 3 ? "Challenge complete" : "Challenge done"}</h2>
+    <div class="tally"><div><b>${t.score}/${t.steps.length}</b><small>Correct</small></div><div><b>+${t.earned}</b><small>XP earned</small></div><div><b>${S.dailyStreak}</b><small>Challenge streak</small></div></div>
+    <p>${perfect ? `Every answer right: that includes the +${Math.round(DAILY_PERFECT*d.mult)} XP perfect bonus.` : "Missed questions come back more often in practice."} A new challenge arrives in ${untilMidnight()}.</p>
+    ${streakNote ? `<p class="speed">${esc(streakNote)}</p>` : ""}
+    ${badgeLines()}
+  </article>
+  <div class="actionbar"><button class="cta blue" id="toMap">Back to map</button></div></div>`;
+  streakNote = "";
+  document.getElementById("toMap").onclick = () => { renderMap(); window.scrollTo(0,0); };
+  window.scrollTo(0,0);
+}
+
+/* ===================== leaderboard ===================== */
+function weekResetTime(){ return new Date(Date.UTC(2026,0,5)).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}); }  // a Monday, 00:00 UTC
+async function renderLeaderboard(tab){
+  run = null;
+  const u = Cloud.user;
+  const top = `<div class="lv-top"><button class="iconbtn" id="back" aria-label="Back to map">${I.x}</button><span class="lv-title">Leaderboard</span></div>`;
+  const tabs = `<div class="seg two" role="tablist"><button role="tab" aria-selected="${tab==="week"}" class="${tab==="week"?"on":""}" id="tWeek">This week</button><button role="tab" aria-selected="${tab==="all"}" class="${tab==="all"?"on":""}" id="tAll">All time</button></div>`;
+  const shell = inner => { app.innerHTML = `<div class="shell-narrow">${top}<section class="card">${tabs}${inner}</section>
+      <p class="footer-note"><span>Weekly scores start fresh every Monday at ${weekResetTime()} your time. Only leaderboard names and XP are shown.</span></p></div>`;
+    document.getElementById("back").onclick = () => { renderMap(); window.scrollTo(0,0); };
+    document.getElementById("tWeek").onclick = () => renderLeaderboard("week");
+    document.getElementById("tAll").onclick = () => renderLeaderboard("all"); };
+  window.scrollTo(0,0);
+  if(!u){
+    shell(`<div class="empty">${I.trophy}<p><b>Sign in to see the leaderboard.</b> Players with an account compete for the most XP each week. Everything you've earned as a guest comes with you.</p>
+      <div class="tools"><button class="btn run" id="lbUp">Create account</button><button class="btn" id="lbIn">Sign in</button></div></div>`);
+    document.getElementById("lbUp").onclick = () => renderAuth("signup", true);
+    document.getElementById("lbIn").onclick = () => renderAuth("signin", true);
+    return;
+  }
+  shell(`<p class="panel-note lb-wait">Loading scores…</p>`);
+  let rows;
+  try{ await Cloud.push(); rows = await Cloud.leaderboard(tab); }
+  catch(e){
+    const off = e && e.code === "permission-denied";
+    shell(`<div class="empty">${I.trophy}<p>${off ? "The leaderboard isn't switched on yet. Check back soon." : "Couldn't load the leaderboard. Check your internet connection and try again."}</p>
+      <div class="tools"><button class="btn" id="retry">Try again</button></div></div>`);
+    document.getElementById("retry").onclick = () => renderLeaderboard(tab);
+    return;
+  }
+  const mine = tab==="week" ? weekXP() : S.xp, meIdx = rows.findIndex(r => r.uid === u.uid);
+  const row = (r, k) => `<li class="${r.uid===u.uid?"me":""} ${k<3?"podium p"+k:""}"><span class="lb-rank">${k+1}</span><span class="lb-name">${esc(r.name)}${r.uid===u.uid?" <small>(you)</small>":""}</span><span class="lb-xp">${r.xp.toLocaleString()} XP</span></li>`;
+  shell(`${rows.length ? `<ol class="lb">${rows.map(row).join("")}</ol>` : `<p class="panel-note">No scores yet ${tab==="week"?"this week":""}. Finish a level or a daily challenge to take first place.</p>`}
+    ${S.lbShow===false ? `<p class="notice">You're hidden from the leaderboard. Turn it back on in your profile.</p>`
+      : meIdx<0 && mine>0 ? `<ol class="lb mine"><li class="me"><span class="lb-rank">–</span><span class="lb-name">${esc(Cloud.scoreName())} <small>(you)</small></span><span class="lb-xp">${mine.toLocaleString()} XP</span></li></ol><p class="panel-note">Only the top 50 are listed.</p>`
+      : meIdx<0 ? `<p class="panel-note">Earn some XP ${tab==="week"?"this week ":""}to appear here.</p>` : ""}`);
+}
+
+/* ===================== code playground ===================== */
+const SNIPPET_MAX = 30, SNIPPET_CHARS = 10000;
+const EXAMPLES = [
+  {name:"Hello", code:`name = input("What's your name? ")\nprint(f"Hello, {name}! Welcome to the playground.")\n`},
+  {name:"Guess the number", code:`import random\n\nsecret = random.randint(1, 20)\ntries = 0\nprint("I'm thinking of a number from 1 to 20.")\n\nwhile True:\n    guess = int(input("Your guess: "))\n    tries += 1\n    if guess < secret:\n        print("Higher!")\n    elif guess > secret:\n        print("Lower!")\n    else:\n        print(f"Got it in {tries} tries!")\n        break\n`},
+  {name:"Times table", code:`n = int(input("Which times table? "))\n\nfor i in range(1, 13):\n    print(f"{i} x {n} = {i * n}")\n`},
+  {name:"Shopping list", code:`items = []\n\nwhile True:\n    item = input("Add an item (or press Enter to finish): ")\n    if item == "":\n        break\n    items.append(item)\n\nprint(f"You need {len(items)} things:")\nfor thing in sorted(items):\n    print("-", thing)\n`}
+];
+let playRunning = false, playStop = null;
+function renderPlayground(){
+  run = null;
+  const dft = S.playDraft || (S.playDraft = {id:null, name:"", code: EXAMPLES[0].code});
+  const keys = ["Tab","(",")",":","\"","'","=","[","]","{","}","+","<",">","#","."];
+  app.innerHTML = `<div class="shell-narrow">
+    <div class="lv-top"><button class="iconbtn" id="back" aria-label="Back to map">${I.x}</button><span class="lv-title">Code playground</span></div>
+    <section class="card">
+      <div class="play-head"><label class="field grow"><span>Program name</span><input id="pName" maxlength="40" placeholder="Untitled program" value="${esc(dft.name||"")}"></label>
+        <div class="tools"><button class="btn" id="pSave">${I.save} ${dft.id ? "Save" : "Save as new"}</button><button class="btn" id="pNew">New</button></div></div>
+      <div class="editor-wrap"><textarea class="editor tall" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code editor"></textarea>
+        <div class="keys" aria-label="Symbol keys">${keys.map(k=>`<button data-key="${esc(k)}" tabindex="-1">${esc(k)}</button>`).join("")}</div></div>
+      <div class="tools"><button class="btn run" id="pRun">${I.play} Run</button><button class="btn" id="pStop" hidden>Stop</button><button class="btn" id="pClear">Clear output</button></div>
+      <div class="outlabel">Output</div><div class="console play" id="pOut" aria-live="polite">Press Run. Programs can use input() to ask you questions.</div>
+      <div class="engine">${engine==="loading"?"Python engine loading…":engine==="failed"?"The Python engine couldn't load. Check your connection and reload.":""}</div>
+    </section>
+    <section class="card"><h3 class="section-label">My programs · ${(S.snippets||[]).length}/${SNIPPET_MAX}</h3>
+      ${(S.snippets||[]).length ? `<ul class="snips">${S.snippets.map(x=>`<li class="${x.id===dft.id?"cur":""}"><button class="snip-open" data-open="${x.id}"><b>${esc(x.name)}</b><small>${x.code.split("\n").length} lines · saved ${new Date(x.updated).toLocaleDateString()}</small></button><button class="linkbtn" data-del="${x.id}">Delete</button></li>`).join("")}</ul>`
+        : `<p class="panel-note">Programs you save appear here${Cloud.user ? " and on every device you sign in to" : ""}.</p>`}
+      <h3 class="section-label">Examples</h3>
+      <div class="tools">${EXAMPLES.map((x,k)=>`<button class="btn" data-ex="${k}">${esc(x.name)}</button>`).join("")}</div>
+    </section>
+  </div>`;
+  window.scrollTo(0,0);
+  const ed = document.getElementById("ed"), out = document.getElementById("pOut"), nameIn = document.getElementById("pName");
+  ed.value = dft.code;
+  let saveTimer = null;
+  const keepDraft = () => { dft.code = ed.value.slice(0, SNIPPET_CHARS); dft.name = nameIn.value.trim(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); };
+  ed.addEventListener("input", keepDraft); nameIn.addEventListener("input", keepDraft);
+  const insert = t => { const a=ed.selectionStart, b=ed.selectionEnd; ed.setRangeText(t,a,b,"end"); ed.focus(); keepDraft(); };
+  ed.addEventListener("keydown", e => {
+    if(e.key==="Tab"){ e.preventDefault(); insert("    "); }
+    else if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); const line=ed.value.slice(0,ed.selectionStart).split("\n").pop(); let ind=(line.match(/^\s*/)||[""])[0]; if(/:\s*$/.test(line)) ind+="    "; insert("\n"+ind); }
+  });
+  app.querySelectorAll(".keys button").forEach(b=>{ b.onmousedown=e=>e.preventDefault(); b.onclick=()=>insert(b.dataset.key==="Tab"?"    ":b.dataset.key); });
+  document.getElementById("back").onclick = () => { if(playStop) playStop(); clearTimeout(saveTimer); save(); renderMap(); window.scrollTo(0,0); };
+  document.getElementById("pClear").onclick = () => { out.textContent = ""; };
+  const open = (name, code, id=null) => { if(playStop) playStop(); S.playDraft = {id, name, code}; save(); renderPlayground(); };
+  document.getElementById("pNew").onclick = () => open("", "");
+  app.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { const x = EXAMPLES[+b.dataset.ex]; open(x.name, x.code); });
+  app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const x = S.snippets.find(y=>y.id===b.dataset.open); if(x) open(x.name, x.code, x.id); });
+  app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const li = b.closest("li"), id = b.dataset.del;
+    if(li.querySelector(".confirm")) return;
+    li.insertAdjacentHTML("beforeend", `<span class="confirm">Delete for good? <button class="linkbtn" data-yes>Delete</button> · <button class="linkbtn" data-no>Keep</button></span>`);
+    li.querySelector("[data-no]").onclick = () => renderPlayground();
+    li.querySelector("[data-yes]").onclick = () => { S.snippets = S.snippets.filter(x=>x.id!==id); S.snippetsDeleted = [...(S.snippetsDeleted||[]), id].slice(-200);
+      if(dft.id===id) dft.id = null; save(); toast("Program deleted"); renderPlayground(); };
+  });
+  document.getElementById("pSave").onclick = () => {
+    keepDraft();
+    const name = dft.name || "Untitled program", now = Date.now();
+    const ex = dft.id && S.snippets.find(x=>x.id===dft.id);
+    if(ex){ ex.name = name; ex.code = dft.code; ex.updated = now; }
+    else{
+      if(S.snippets.length >= SNIPPET_MAX){ toast(`You can keep up to ${SNIPPET_MAX} programs. Delete one to save another.`); return; }
+      dft.id = "p" + now.toString(36) + Math.random().toString(36).slice(2,6);
+      S.snippets.unshift({id: dft.id, name, code: dft.code, updated: now});
+    }
+    dft.name = name; freshBadges = []; award("tinkerer");
+    save(); toast(freshBadges.length ? "Saved. New trophy: Tinkerer" : `Saved "${name}"`); renderPlayground();
+  };
+  const runBtn = document.getElementById("pRun"), stopBtn = document.getElementById("pStop");
+  runBtn.onclick = async () => {
+    if(playRunning) return;
+    if(await whenEngine() !== "ready"){ out.textContent = "The Python engine couldn't load. Check your connection and reload."; return; }
+    playRunning = true; runBtn.disabled = true; stopBtn.hidden = false; out.textContent = ""; out.classList.remove("err");
+    const write = t => { out.append(document.createTextNode(t)); out.scrollTop = out.scrollHeight; };
+    let stopped = false, pending = null;
+    playStop = () => { stopped = true; if(pending){ pending.remove(); pending = null; } };
+    stopBtn.onclick = () => { playStop(); write("\n[stopped]\n"); };
+    const ask = prompt => new Promise((resolve, reject) => {
+      if(stopped){ reject(new Error("stopped")); return; }
+      write(prompt || "");
+      const box = document.createElement("input"); box.className = "console-in"; box.setAttribute("aria-label", prompt || "Program input");
+      box.autocapitalize = "off"; box.spellcheck = false; box.enterKeyHint = "send";
+      out.append(box); pending = box; box.focus({preventScroll:false});
+      box.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); const v = box.value; box.remove(); pending = null; write(v + "\n"); Sk.execStart = new Date(); resolve(v); } };
+      const poll = setInterval(() => { if(stopped){ clearInterval(poll); reject(new Error("stopped")); } }, 200);
+      box.addEventListener("keydown", e => { if(e.key === "Enter") clearInterval(poll); });
+    });
+    const r = await runPy(ed.value, {output: write, input: ask, limit: 15000, stopped: () => stopped});
+    if(!r.ok && !stopped){ out.classList.add("err"); write((out.textContent && !out.textContent.endsWith("\n") ? "\n" : "") + r.err); }
+    else if(r.ok && !out.textContent) write("(Your program finished without printing anything.)");
+    playRunning = false; playStop = null; runBtn.disabled = false; stopBtn.hidden = true;
+  };
+}
+
+/* ===================== certificates ===================== */
+function certStats(si){
+  const lv = LEVELS.filter(l=>SECTIONS[si].worlds.includes(l.world));
+  const stars = lv.reduce((a,l)=>a+(S.done[l.id]||0), 0), hardest = Math.min(...lv.map(l=>S.best[l.id]??0));
+  return {levels: lv.length, stars, maxStars: lv.length*3, diff: DIFFS[hardest].label};
+}
+function drawCertificate(canvas, si, name){
+  const c = canvas.getContext && canvas.getContext("2d"); if(!c) return false;
+  const W = 1600, H = 1130, sec = SECTIONS[si], st = certStats(si);
+  canvas.width = W; canvas.height = H;
+  const blue = "#2E69B0", deep = "#1F4E87", yellow = "#FFC928", ink = "#162033", muted = "#5A6780";
+  c.fillStyle = "#FFFFFF"; c.fillRect(0,0,W,H);
+  c.fillStyle = blue; c.fillRect(0,0,W,22); c.fillRect(0,H-22,W,22);
+  c.strokeStyle = blue; c.lineWidth = 6; c.strokeRect(60,60,W-120,H-120);
+  c.strokeStyle = yellow; c.lineWidth = 3; c.strokeRect(80,80,W-160,H-160);
+  // the game's snake mark
+  c.save(); c.translate(W/2-60, 120); c.scale(3,3);
+  c.strokeStyle = blue; c.lineWidth = 6; c.lineCap = "round";
+  c.beginPath(); c.moveTo(8,30); c.bezierCurveTo(8,24,14,24,20,24); c.bezierCurveTo(26,24,32,24,32,18); c.bezierCurveTo(32,12,26,12,22,12); c.stroke();
+  c.fillStyle = yellow; c.beginPath(); c.arc(22,12,5.5,0,7); c.fill();
+  c.fillStyle = ink; c.beginPath(); c.arc(23.5,10.8,1.3,0,7); c.fill();
+  c.restore();
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
+  c.fillStyle = blue; c.font = '400 40px Bungee, "Arial Black", sans-serif'; c.fillText("PYTHON QUEST", W/2, 300);
+  c.fillStyle = ink; c.font = '400 68px Bungee, "Arial Black", sans-serif'; c.fillText("CERTIFICATE OF COMPLETION", W/2, 395);
+  c.fillStyle = muted; c.font = '600 34px Nunito, system-ui, sans-serif'; c.fillText("This certifies that", W/2, 480);
+  let size = 96; c.font = `800 ${size}px Nunito, system-ui, sans-serif`;
+  while(c.measureText(name).width > W-360 && size > 40){ size -= 4; c.font = `800 ${size}px Nunito, system-ui, sans-serif`; }
+  c.fillStyle = deep; c.fillText(name, W/2, 590);
+  c.strokeStyle = yellow; c.lineWidth = 4; c.beginPath(); c.moveTo(W/2-420, 625); c.lineTo(W/2+420, 625); c.stroke();
+  c.fillStyle = muted; c.font = '600 34px Nunito, system-ui, sans-serif'; c.fillText("has completed", W/2, 690);
+  c.fillStyle = ink; c.font = '800 56px Nunito, system-ui, sans-serif'; c.fillText(`Section ${si+1}: ${sec.name}`, W/2, 770);
+  c.fillStyle = muted; c.font = '600 30px Nunito, system-ui, sans-serif'; c.fillText(sec.desc, W/2, 825);
+  c.fillText(sec.worlds.map(w=>WORLDS[w].name).join("  ·  "), W/2, 870);
+  const cols = [["Completed", niceDate(S.certs[si] || dayKey())], ["Levels", String(st.levels)], ["Stars", `${st.stars} of ${st.maxStars}`], ["Difficulty", st.diff]];
+  cols.forEach(([label, val], k) => { const x = 330 + k*313;
+    c.fillStyle = muted; c.font = '800 22px Nunito, system-ui, sans-serif'; c.fillText(label.toUpperCase(), x, 960);
+    c.fillStyle = ink; c.font = '800 32px Nunito, system-ui, sans-serif'; c.fillText(val, x, 1005); });
+  return true;
+}
+async function renderCertificate(si, back){
+  run = null;
+  if(!S.certs[si]){ if(!sectionDone(si)){ back(); return; } checkCertificates(); save(); }
+  const defaultName = S.certName || (Cloud.user && Cloud.user.displayName) || "";
+  app.innerHTML = `<div class="shell-narrow">
+    <div class="lv-top"><button class="iconbtn" id="back" aria-label="Back">${I.x}</button><span class="lv-title">Certificate</span></div>
+    <section class="card">
+      <label class="field"><span>Name on the certificate</span><input id="cName" maxlength="40" placeholder="Your full name" value="${esc(defaultName)}"></label>
+      <div class="cert-frame"><canvas id="cert" aria-label="Certificate for Section ${si+1}: ${esc(SECTIONS[si].name)}"></canvas></div>
+      <p class="panel-note" id="certMsg"></p>
+      <div class="tools">${IN_APP ? "" : `<button class="btn run" id="cDown">${I.download} Download image</button>`}</div>
+      ${IN_APP ? `<p class="panel-note">To keep it, take a screenshot, or sign in on the Python Quest website and download it there.</p>` : ""}
+    </section>
+  </div>`;
+  window.scrollTo(0,0);
+  document.getElementById("back").onclick = () => { back(); window.scrollTo(0,0); };
+  const canvas = document.getElementById("cert"), nameIn = document.getElementById("cName"), msg = document.getElementById("certMsg");
+  const draw = () => { const ok = drawCertificate(canvas, si, nameIn.value.trim() || "Python Quest Player"); if(!ok) msg.textContent = "This browser can't draw the certificate. Try another browser."; return ok; };
+  try{ if(document.fonts) await Promise.race([Promise.all(['400 40px Bungee','800 40px Nunito','600 30px Nunito'].map(f=>document.fonts.load(f))), new Promise(r=>setTimeout(r,2500))]); }catch(e){}
+  draw();
+  let t = null;
+  nameIn.oninput = () => { clearTimeout(t); t = setTimeout(() => { draw(); S.certName = nameIn.value.trim(); save(); }, 250); };
+  const dn = document.getElementById("cDown");
+  if(dn) dn.onclick = () => {
+    if(!draw()) return;
+    canvas.toBlob(blob => {
+      if(!blob){ msg.textContent = "Couldn't create the image. Try again."; return; }
+      const a = document.createElement("a"), url = URL.createObjectURL(blob);
+      a.href = url; a.download = `python-quest-certificate-section-${si+1}.png`; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }, "image/png");
+  };
+}
+
+/* ===================== runs (levels, practice and the daily challenge) ===================== */
 let run = null;
 function newRun(extra){
   const d=D();
@@ -1294,6 +1778,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 setInterval(()=>{ const t=document.getElementById("timer"); if(t && run && run.kind==="level" && !run.finished){ const ms=elapsedMs(), par=parMs(run.lv, run.diff); t.lastChild.textContent=clock(ms); t.classList.toggle("over", ms>par); } }, 1000);
 function topRight(){
+  if(run.kind==="daily") return `<span class="combo" id="dscore" aria-label="${S.daily.score} correct">${I.calendar}${S.daily.score}/${run.steps.length}</span>`;
   if(run.kind==="practice") return `<span class="combo ${run.combo>=3?'hot':''}" id="combo" aria-label="Combo ${run.combo}">×${run.combo}</span>`;
   return `<span class="timer ${elapsedMs()>parMs(run.lv, run.diff)?'over':''}" id="timer" title="Time on this lesson (target ${clock(parMs(run.lv, run.diff))})">${I.timer}<span>${clock(elapsedMs())}</span></span><div class="hearts" id="hearts" aria-label="${run.hearts} hearts left">${heartsHTML()}</div>`;
 }
@@ -1322,12 +1807,12 @@ function renderStep(){
     document.getElementById("go").onclick=()=>{ run.step=0; resetStepState(); renderStep(); window.scrollTo(0,0); };
     return;
   }
-  if(run.step>=run.steps.length){ return run.kind==="level" ? renderLevelResult() : renderPracticeResult(); }
+  if(run.step>=run.steps.length){ return run.kind==="level" ? renderLevelResult() : run.kind==="daily" ? renderDailyResult() : renderPracticeResult(); }
   const st=run.steps[run.step];
   if(st.type==="quiz") renderQuiz(st); else renderCode(st);
 }
 function nextStep(){ run.step++; resetStepState(); renderStep(); window.scrollTo(0,0); }
-function source(st){ const l=LEVELS.find(x=>x.id===st.from); return run.kind==="practice" && l ? ` · from ${l.title}` : ""; }
+function source(st){ const l=LEVELS.find(x=>x.id===st.from); return run.kind!=="level" && l ? ` · from ${l.title}` : ""; }
 
 /* outcome bookkeeping shared by quizzes and code */
 function recordOutcome(ok, st, firstTry){
@@ -1338,12 +1823,14 @@ function recordOutcome(ok, st, firstTry){
     }
   } else {
     S.miss[st.from]=(S.miss[st.from]||0)+1;
-    if(run.kind==="practice"){ run.combo=0; } else { loseHeart(); }
+    if(run.kind==="practice"){ run.combo=0; } else if(run.kind==="level"){ loseHeart(); }
   }
+  if(run.kind==="daily" && S.daily && !S.daily.done){ S.daily.idx = run.step+1; if(ok) S.daily.score++; }
+  const ds=document.getElementById("dscore"); if(ds && S.daily) ds.lastChild.textContent=`${S.daily.score}/${run.steps.length}`;
   const c=document.getElementById("combo"); if(c){ c.textContent="×"+run.combo; c.classList.toggle("hot",run.combo>=3); c.classList.remove("bump"); void c.offsetWidth; if(ok) c.classList.add("bump"); }
   save();
 }
-function quizPoints(){ return run.kind==="practice" ? 5*Math.min(Math.max(run.combo,1),5) : 10; }
+function quizPoints(){ return run.kind==="practice" ? 5*Math.min(Math.max(run.combo,1),5) : run.kind==="daily" ? DAILY_POINTS : 10; }
 
 function renderQuiz(st){
   const typed = run.d.typed;
@@ -1494,7 +1981,7 @@ function renderLevelResult(){
   const speedBase = newBest ? Math.round(base*tier.pct/100) : (record && prevTime!==undefined && tier.pct>0 ? 10 : 0);
   const earned = Math.round((base+speedBase)*d.mult), speedXP = Math.round(speedBase*d.mult);
   if(record) S.times[lv.id] = Math.round(ms);
-  S.xp += earned;
+  addXP(earned);
   S.done[lv.id] = Math.max(prevStars||0, stars);
   S.best[lv.id] = Math.max(prevBest??-1, run.diff);
   touchStreak(); if(S.streak>=3) award("streak3");
@@ -1504,8 +1991,10 @@ function renderLevelResult(){
   if(lv.badge) award(lv.badge);
   if(lv.boss && run.diff===2) award("ironwill");
   if(LEVELS.every(l=>S.best[l.id]===2)) award("grandmaster");
+  const newCerts = checkCertificates();
   save();
   const nextIdx = run.i+1 < LEVELS.length ? run.i+1 : null;
+  const note = streakNote; streakNote = "";
   app.innerHTML=`<div class="level"><article class="card result">
     <div class="kicker">${lv.boss?"Boss defeated":"Level complete"} · ${d.label}</div>
     <h2>${lv.title}</h2>
@@ -1513,17 +2002,20 @@ function renderLevelResult(){
     <div class="tally"><div><b>+${earned}</b><small>XP earned</small></div><div><b>${clock(ms)}</b><small>Time · target ${clock(par)}</small></div><div><b>${run.hearts}/${d.hearts}</b><small>Hearts left</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>
     <p class="speed s${SPEED.indexOf(tier)}"><b>${tier.name}</b> ${speedXP ? `· speed bonus +${speedXP} XP` : tier.pct ? "· speed bonus only on a first clear or a new best time" : `· finish within ${clock(par*(tier.name==="Steady"?1:2))} for ${tier.name==="Steady"?"a 25% bonus":"a steady pace"}`}${record && prevTime!==undefined ? ` · New best time (was ${clock(prevTime)})` : ""}</p>
     <p>Rank: <b>${RANKS[rankOf(S.xp)][1]}</b> · ${S.xp} XP total${newBest?"":" · Replays on the same difficulty only earn XP for new stars"}</p>
+    ${note ? `<p class="speed">${esc(note)}</p>` : ""}
+    ${newCerts.map(si=>`<div class="newbadge cert">${I.award} You finished Section ${si+1}: ${SECTIONS[si].name}! <button class="btn run" data-cert="${si}">Get your certificate</button></div>`).join("")}
     ${badgeLines()}
   </article>
   <div class="actionbar">${nextIdx!==null?`<button class="cta" id="nextLv">Next level: ${LEVELS[nextIdx].title}</button><div style="height:10px"></div>`:""}<button class="cta blue" id="toMap">Back to map</button></div></div>`;
   document.getElementById("toMap").onclick=()=>{ renderMap(); window.scrollTo(0,0); };
   const nl=document.getElementById("nextLv"); if(nl) nl.onclick=()=>startLevel(nextIdx);
+  app.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>renderCertificate(+b.dataset.cert, renderMap));
   window.scrollTo(0,0);
 }
 function renderPracticeResult(){
   const d=run.d, total=run.steps.length;
   const earned=Math.round(run.xp*d.mult);
-  S.xp+=earned; S.practiced=(S.practiced||0)+1;
+  addXP(earned); S.practiced=(S.practiced||0)+1;
   touchStreak(); if(S.streak>=3) award("streak3");
   if(S.practiced>=5) award("practice5");
   if(run.bestCombo>=8) award("combo8");
@@ -1535,9 +2027,11 @@ function renderPracticeResult(){
     <h2>${verdict}</h2>
     <div class="tally"><div><b>${run.correct}/${total}</b><small>First-try right</small></div><div><b>×${run.bestCombo}</b><small>Best combo</small></div><div><b>+${earned}</b><small>XP earned</small></div></div>
     <p>${acc<75?"Missed questions come back more often, so the next round will focus on them.":"Rounds stay fresh: most questions are generated with new values every time."}</p>
+    ${streakNote ? `<p class="speed">${esc(streakNote)}</p>` : ""}
     ${badgeLines()}
   </article>
   <div class="actionbar"><button class="cta" id="again">Practice again</button><div style="height:10px"></div><button class="cta blue" id="toMap">Back to map</button></div></div>`;
+  streakNote = "";
   document.getElementById("again").onclick=startPractice;
   document.getElementById("toMap").onclick=()=>{ renderMap(); window.scrollTo(0,0); };
   window.scrollTo(0,0);
