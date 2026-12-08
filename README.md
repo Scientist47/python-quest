@@ -1,6 +1,6 @@
 # Python Quest
 
-A game for learning Python, on the web and Android. Players work through 24 levels across 7 worlds. They write and run real Python code right in the browser, and they earn XP, stars, streaks and trophies along the way.
+A game for learning Python, on the web and Android. Players work through 39 levels across 10 worlds. They write and run real Python code right in the browser, and they earn XP, stars, streaks and trophies along the way.
 
 The whole game is one HTML file with no server or sign-up. This project also wraps it as an Android app.
 
@@ -9,17 +9,17 @@ The whole game is one HTML file with no server or sign-up. This project also wra
 ## Features
 
 - **Real Python in the browser.** Code runs with [Skulpt](https://skulpt.org), so there's nothing to install.
-- **24 levels in 7 worlds.** Each level has a short lesson, an example you can run, a "predict the output" question and a coding challenge.
-- **Boss fights** at the end of four worlds. Each one combines everything taught so far.
+- **39 levels in 10 worlds.** Each level has a short lesson, an example you can run, a "predict the output" question and a coding challenge.
+- **Boss fights** at the end of seven worlds. Each one combines everything taught so far.
 - **Three difficulty levels:** Beginner, Intermediate and Expert.
 - **Practice Arena.** Questions are generated fresh every round and weighted toward the levels you've missed most.
-- **Game systems:** hearts, 1–3 stars per level, XP and ranks, day streaks with streak freezes, combos and 22 trophies.
+- **Game systems:** hearts, 1–3 stars per level, XP and ranks, day streaks with streak freezes, combos and 25 trophies.
 - **Daily challenge.** Five new questions every day for bonus XP, with its own streak.
 - **Leaderboard.** Weekly and all-time XP rankings for signed-in players, showing only a display name they choose.
 - **Code playground.** Write and run any Python, including programs that ask questions with `input()`, and save up to 30 programs.
 - **Certificates.** A certificate image for each finished section, with the player's name, date, stars and difficulty.
 - **Email accounts with cloud saves.** Players can continue on any device, or play as a guest.
-- **Three course sections** (Foundations, Core Skills, Advanced) that group the worlds and unlock in order.
+- **Four course sections** (Foundations, Core Skills, Advanced, Pro Skills) that group the worlds and unlock in order.
 - **A lesson timer.** Finishing faster than the target time earns bonus XP.
 - **Built for phones.** It has a symbol-key bar (`( ) : " = [ ]` and Tab) and auto-indentation, so writing code on an Android keyboard is practical.
 - **Light and dark themes.** It follows the device setting.
@@ -158,6 +158,8 @@ Finishing every level in a section earns a certificate.
 | 600 | Serpent Sage |
 | 880 | Code Wizard |
 | 1200 | Python Legend |
+| 1650 | Python Master |
+| 2200 | Grandmaster Coder |
 
 ---
 
@@ -171,7 +173,10 @@ Finishing every level in a section earns a certificate.
 | 4. Function Forge | Spell Crafting · The Inventory · **Boss: The Vowel Serpent** | `def`, `return`, dictionaries |
 | 5. Slice Market | Slice It Up · Split the Bill · Clean-Up Crew · **Boss: The Mirror Merchant** | slicing, negative indexes, `split`/`join`, `strip`/`lower`/`replace` |
 | 6. Error Swamp | Shape Shifters · Catch the Bug · **Boss: The Swamp Gremlin** | `int`/`str`/`float`, `try`/`except ValueError` |
-| 7. Class Citadel | List Magic · Blueprints · Spellbook Methods · **Final Boss: The Python King** | list comprehensions, classes, `__init__`, `self`, methods |
+| 7. Class Citadel | List Magic · Blueprints · Spellbook Methods · **Boss: The Python King** | list comprehensions, classes, `__init__`, `self`, methods |
+| 8. Data Docks | Packed Crates · No Duplicates · Line Them Up · Pairing Up · **Boss: The Harbour Master** | tuples and unpacking, sets, `sorted` with `reverse` and `key`, `enumerate`, `zip` |
+| 9. Module Mountain | Borrowed Tools · Ready-Made Settings · Tiny Spells · Bottomless Bag · **Boss: The Mountain Oracle** | `import math`, default and keyword arguments, `lambda`, `*args`, returning tuples |
+| 10. Legacy Keep | Name Tags · Family Traits · Calling the Elders · Echo Chamber · **Final Boss: The Grand Archmage** | `__str__`, inheritance and overriding, `super()`, recursion |
 
 ---
 

@@ -357,7 +357,10 @@ const WORLDS = [
  {name:"Function Forge", desc:"Building your own tools"},
  {name:"Slice Market", desc:"Cutting, splitting and cleaning text"},
  {name:"Error Swamp", desc:"Converting types and catching errors"},
- {name:"Class Citadel", desc:"List tricks, classes and objects"}
+ {name:"Class Citadel", desc:"List tricks, classes and objects"},
+ {name:"Data Docks", desc:"Tuples, sets, sorting and pairing data"},
+ {name:"Module Mountain", desc:"Modules, default values, lambdas and *args"},
+ {name:"Legacy Keep", desc:"Readable objects, inheritance and recursion"}
 ];
 const LEVELS = [
 { id:"hello", world:0, title:"Say Hello", blurb:"Your first line of Python",
@@ -618,7 +621,7 @@ const LEVELS = [
     test:`w = Wallet()\nw.earn(10)\nassert w.coins == 10, "after earn(10), coins should be 10"\nassert w.spend(4) == True, "spend(4) with 10 coins should return True"\nassert w.coins == 6, "after spending 4, coins should be 6"\nassert w.spend(50) == False, "spend(50) with 6 coins should return False"\nassert w.coins == 6, "a failed spend should not change coins"`,
     hint:"earn: self.coins += amount. spend: if amount <= self.coins: subtract and return True, otherwise return False.", solution:`class Wallet:\n    def __init__(self):\n        self.coins = 0\n\n    def earn(self, amount):\n        self.coins += amount\n\n    def spend(self, amount):\n        if amount <= self.coins:\n            self.coins -= amount\n            return True\n        return False\n\nw = Wallet()\nw.earn(10)\nprint(w.spend(4), w.coins)`}
   ]},
-{ id:"king", world:6, boss:true, badge:"king", title:"Final Boss: The Python King", blurb:"Classes, dictionaries and methods",
+{ id:"king", world:6, boss:true, badge:"king", title:"Boss: The Python King", blurb:"Classes, dictionaries and methods",
   lesson:`<p>The Python King guards the citadel's treasury. Prove you can build a real tool: an <code>Inventory</code> class that keeps a dictionary of items and how many of each you have.</p>
 <p>Useful trick: <code>d.get(key, 0)</code> returns the value for key, or 0 if the key isn't there yet.</p>`,
   example:`stock = {"apple": 3}\nprint(stock.get("apple", 0))  # 3\nprint(stock.get("pear", 0))   # 0\nprint(sum(stock.values()))    # 3`,
@@ -628,6 +631,188 @@ const LEVELS = [
    {type:"code", prompt:"Build <code>Inventory</code>: <code>add(item, qty)</code> adds to an item's count, <code>count(item)</code> returns how many you have (0 if none), and <code>total()</code> returns the number of things across all items.", starter:`class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, item, qty):\n        pass\n\n    def count(self, item):\n        pass\n\n    def total(self):\n        pass\n\ninv = Inventory()\ninv.add("arrow", 10)\ninv.add("arrow", 5)\ninv.add("potion", 2)\nprint(inv.count("arrow"), inv.total())\n`,
     test:`inv = Inventory()\ninv.add("arrow", 10)\ninv.add("arrow", 5)\ninv.add("potion", 2)\nassert inv.count("arrow") == 15, 'adding 10 then 5 arrows should give count("arrow") == 15'\nassert inv.count("potion") == 2, 'count("potion") should be 2'\nassert inv.count("dragon") == 0, 'count of a missing item should be 0'\nassert inv.total() == 17, 'total() should be 17'\nassert Inventory().total() == 0, 'an empty inventory total() should be 0'`,
     hint:"add: self.items[item] = self.items.get(item, 0) + qty. count: return self.items.get(item, 0). total: return sum(self.items.values())", solution:`class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, item, qty):\n        self.items[item] = self.items.get(item, 0) + qty\n\n    def count(self, item):\n        return self.items.get(item, 0)\n\n    def total(self):\n        return sum(self.items.values())\n\ninv = Inventory()\ninv.add("arrow", 10)\ninv.add("arrow", 5)\ninv.add("potion", 2)\nprint(inv.count("arrow"), inv.total())`}
+  ]},
+/* ---------- World 8: Data Docks ---------- */
+{ id:"tuples", world:7, title:"Packed Crates", blurb:"Tuples and unpacking",
+  lesson:`<p>A <b>tuple</b> is like a list that can't change. It uses round brackets: <code>point = (4, 9)</code>.</p>
+<p><b>Unpacking</b> puts each item into its own variable in one line: <code>x, y = point</code>. It also gives a neat way to swap two values: <code>a, b = b, a</code>.</p>`,
+  example:`point = (4, 9)\nx, y = point\nprint(x)      # 4\n\na, b = 1, 2\na, b = b, a\nprint(a, b)   # 2 1`,
+  steps:[
+   {type:"quiz", code:`a, b = 3, 7\na, b = b, a\nprint(a, b)`, q:"What is printed?", options:["3 7","7 3","7 7","(7, 3)"], answer:1,
+    why:"The right side is worked out first as (7, 3), then unpacked into a and b."},
+   {type:"code", prompt:"Unpack <code>crate</code> into <code>item</code> and <code>count</code> in one line, then use them to print <code>12 x rope</code>.", starter:`crate = ("rope", 12)\n\n`,
+    expect:"12 x rope", requires:["item\\s*,\\s*count\\s*=\\s*crate"], requiresMsg:"Unpack in one line with item, count = crate.",
+    hint:`item, count = crate  then  print(f"{count} x {item}")`, solution:`crate = ("rope", 12)\nitem, count = crate\nprint(f"{count} x {item}")`}
+  ]},
+{ id:"sets", world:7, title:"No Duplicates", blurb:"Sets keep one of each",
+  lesson:`<p>A <b>set</b> holds each value only once, so <code>set(my_list)</code> removes repeats.</p>
+<ul><li><code>len(s)</code> counts the different values</li><li><code>x in s</code> checks whether a value is there</li><li><code>s.add(x)</code> adds a value</li></ul>
+<p>Sets have no order, so use <code>sorted(s)</code> to print them in order.</p>`,
+  example:`colours = set(["red", "blue", "red"])\nprint(len(colours))       # 2\nprint("red" in colours)   # True\nprint(sorted(colours))\n# ['blue', 'red']`,
+  steps:[
+   {type:"quiz", code:`print(len(set([1, 2, 2, 3, 3, 3])))`, q:"What is printed?", options:["6","3","1","[1, 2, 3]"], answer:1,
+    why:"The set keeps 1, 2 and 3 once each, so its length is 3."},
+   {type:"code", prompt:"Print how many <b>different</b> visitors came, then print the visitors in alphabetical order.", starter:`visitors = ["ada", "lin", "ada", "bola", "lin"]\n\n`,
+    expect:"3\n['ada', 'bola', 'lin']", requires:["set\\("], requiresMsg:"Use set(visitors) to remove the repeats.",
+    hint:"unique = set(visitors)  then  print(len(unique))  then  print(sorted(unique))", solution:`visitors = ["ada", "lin", "ada", "bola", "lin"]\nunique = set(visitors)\nprint(len(unique))\nprint(sorted(unique))`}
+  ]},
+{ id:"sorting", world:7, title:"Line Them Up", blurb:"sorted, reverse and key",
+  lesson:`<p><code>sorted(items)</code> gives back a new list in order. Two useful options:</p>
+<ul><li><code>reverse=True</code> puts the biggest first</li><li><code>key=len</code> sorts by what a function returns for each item, here its length</li></ul>
+<p><code>min()</code> and <code>max()</code> find the smallest and largest.</p>`,
+  example:`scores = [40, 95, 72]\nprint(sorted(scores))\n# [40, 72, 95]\nprint(sorted(scores, reverse=True))\n# [95, 72, 40]\nprint(max(scores))\n# 95`,
+  steps:[
+   {type:"quiz", code:`print(sorted(["bb", "a", "ccc"], key=len, reverse=True))`, q:"What is printed?", options:["['a', 'bb', 'ccc']","['ccc', 'bb', 'a']","['a', 'ccc', 'bb']","['bb', 'a', 'ccc']"], answer:1,
+    why:"key=len sorts by length, and reverse=True puts the longest first."},
+   {type:"code", prompt:"Print <code>words</code> sorted from shortest to longest.", starter:`words = ["kiwi", "fig", "banana", "apple"]\n\n`,
+    expect:"['fig', 'kiwi', 'apple', 'banana']", requires:["key\\s*=\\s*len"], requiresMsg:"Sort with sorted(words, key=len).",
+    hint:"print(sorted(words, key=len))", solution:`words = ["kiwi", "fig", "banana", "apple"]\nprint(sorted(words, key=len))`}
+  ]},
+{ id:"pairs", world:7, title:"Pairing Up", blurb:"enumerate and zip",
+  lesson:`<p><code>enumerate(items)</code> gives each item together with its position, so you don't need your own counter.</p>
+<p><code>zip(a, b)</code> walks through two lists side by side, pairing up their items.</p>`,
+  example:`for i, name in enumerate(["Ada", "Lin"]):\n    print(i, name)\n# 0 Ada\n# 1 Lin\n\nfor fruit, price in zip(["mango", "pawpaw"], [300, 500]):\n    print(fruit, price)`,
+  steps:[
+   {type:"quiz", code:`for i, c in enumerate("hi"):\n    print(i, c)`, q:"What is printed?", options:["1 h\n2 i","0 h\n1 i","h 0\ni 1","0 1"], answer:1,
+    why:"enumerate counts from 0 and gives the position first, then the item."},
+   {type:"code", prompt:"Use <code>zip</code> to print each player's score as <code>Ada: 90</code>, one per line.", starter:`names = ["Ada", "Lin", "Bola"]\nscores = [90, 75, 88]\n\n`,
+    expect:"Ada: 90\nLin: 75\nBola: 88", requires:["zip\\("], requiresMsg:"Loop over zip(names, scores).",
+    hint:`for name, score in zip(names, scores):  then  print(f"{name}: {score}")`, solution:`names = ["Ada", "Lin", "Bola"]\nscores = [90, 75, 88]\nfor name, score in zip(names, scores):\n    print(f"{name}: {score}")`}
+  ]},
+{ id:"harbour", world:7, boss:true, badge:"harbour", title:"Boss: The Harbour Master", blurb:"Tuples, zip and sorting together",
+  lesson:`<p>The Harbour Master wants a report of the best crews. You'll combine <code>zip</code>, sorting with a <code>key</code> function, and slicing.</p>
+<p>New trick: a <code>key</code> can be your own function. <code>sorted(pairs, key=second)</code> sorts by whatever <code>second</code> returns for each item.</p>`,
+  example:`def second(pair):\n    return pair[1]\n\npairs = [("a", 3), ("b", 1)]\nprint(sorted(pairs, key=second))\n# [('b', 1), ('a', 3)]`,
+  steps:[
+   {type:"quiz", code:`pairs = list(zip(["x", "y", "z"], [2, 9, 5]))\nprint(pairs[1])`, q:"What is printed?", options:["('y', 9)","('x', 2)","['y', 9]","9"], answer:0,
+    why:"zip makes tuples, and pairs[1] is the second pair: ('y', 9)."},
+   {type:"code", prompt:"Write <code>top_crews(names, scores, n)</code>. It returns a list of the <code>n</code> names with the highest scores, highest first.", starter:`def top_crews(names, scores, n):\n    # pair names with scores, sort by score, keep the top n names\n    return []\n\nprint(top_crews(["Ada", "Lin", "Bola"], [70, 95, 88], 2))\n`,
+    test:`assert top_crews(["Ada", "Lin", "Bola"], [70, 95, 88], 2) == ["Lin", "Bola"], 'top_crews(["Ada", "Lin", "Bola"], [70, 95, 88], 2) should be ["Lin", "Bola"]'\nassert top_crews(["A", "B"], [5, 9], 1) == ["B"], 'top_crews(["A", "B"], [5, 9], 1) should be ["B"]'\nassert top_crews(["A", "B", "C"], [3, 2, 1], 3) == ["A", "B", "C"], 'when n is the number of crews, return them all'\nassert top_crews([], [], 2) == [], 'no crews should give []'`,
+    hint:"pairs = sorted(zip(names, scores), key=..., reverse=True), then return [name for name, score in pairs[:n]]",
+    solution:`def score_of(pair):\n    return pair[1]\n\ndef top_crews(names, scores, n):\n    pairs = sorted(zip(names, scores), key=score_of, reverse=True)\n    return [name for name, score in pairs[:n]]\n\nprint(top_crews(["Ada", "Lin", "Bola"], [70, 95, 88], 2))`}
+  ]},
+
+/* ---------- World 9: Module Mountain ---------- */
+{ id:"modules", world:8, title:"Borrowed Tools", blurb:"import and the math module",
+  lesson:`<p>Python comes with ready-made <b>modules</b>. <code>import math</code> borrows the math toolbox, and you use its tools with a dot.</p>
+<ul><li><code>math.pi</code> is 3.14159…</li><li><code>math.sqrt(16)</code> is <code>4.0</code></li><li><code>math.floor(7.8)</code> rounds down to 7, and <code>math.ceil(7.2)</code> rounds up to 8</li></ul>
+<p>The built-in <code>round(x, 2)</code> keeps 2 decimal places.</p>`,
+  example:`import math\n\nprint(math.sqrt(81))        # 9.0\nprint(round(math.pi, 2))    # 3.14\nprint(math.ceil(10 / 3))    # 4`,
+  steps:[
+   {type:"quiz", code:`import math\nprint(math.floor(7.8), math.ceil(7.2))`, q:"What is printed?", options:["7 8","8 7","7.8 7.2","8 8"], answer:0,
+    why:"floor rounds down to 7 and ceil rounds up to 8."},
+   {type:"code", prompt:"Print the area of a circle with <code>radius</code> 3, rounded to 2 decimal places. The area is π × radius².", starter:`import math\n\nradius = 3\n`,
+    expect:"28.27", requires:["math\\.pi","round\\("], requiresMsg:"Use math.pi and round(..., 2).",
+    hint:"print(round(math.pi * radius ** 2, 2))", solution:`import math\n\nradius = 3\nprint(round(math.pi * radius ** 2, 2))`}
+  ]},
+{ id:"defaults", world:8, title:"Ready-Made Settings", blurb:"Default and keyword arguments",
+  lesson:`<p>A parameter can have a <b>default value</b>, used when the caller leaves it out: <code>def greet(name, greeting="Hello")</code>.</p>
+<p>A caller can also name an argument, called a <b>keyword argument</b>, which makes the call clearer: <code>greet("Ada", greeting="Welcome")</code>.</p>`,
+  example:`def greet(name, greeting="Hello"):\n    return f"{greeting}, {name}!"\n\nprint(greet("Ada"))\n# Hello, Ada!\nprint(greet("Lin", greeting="Welcome"))\n# Welcome, Lin!`,
+  steps:[
+   {type:"quiz", code:`def power(x, n=2):\n    return x ** n\n\nprint(power(3), power(2, n=5))`, q:"What is printed?", options:["9 32","6 10","9 10","3 2"], answer:0,
+    why:"power(3) uses the default n=2, giving 9. power(2, n=5) is 2 to the power 5, which is 32."},
+   {type:"code", prompt:"Write <code>price(amount, tax=0.075)</code>. It returns the amount plus tax, rounded to 2 decimal places. With no tax given, it adds 7.5%.", starter:`def price(amount):\n    return amount\n\nprint(price(100))\n`,
+    test:`assert price(100) == 107.5, "price(100) should be 107.5"\nassert price(19.99) == 21.49, "price(19.99) should be 21.49"\nassert price(200, tax=0) == 200, "price(200, tax=0) should be 200"\nassert price(80, tax=0.1) == 88.0, "price(80, tax=0.1) should be 88.0"`,
+    requires:["tax\\s*=\\s*0?\\.075"], requiresMsg:"Give tax a default value in the def line: tax=0.075.",
+    hint:"def price(amount, tax=0.075):  then  return round(amount * (1 + tax), 2)", solution:`def price(amount, tax=0.075):\n    return round(amount * (1 + tax), 2)\n\nprint(price(100))`}
+  ]},
+{ id:"lambdas", world:8, title:"Tiny Spells", blurb:"lambda functions",
+  lesson:`<p>A <b>lambda</b> is a one-line function with no name: <code>lambda x: x * 2</code> takes x and returns x * 2.</p>
+<p>Lambdas are handy as a sorting <code>key</code>: <code>sorted(people, key=lambda p: p[1])</code> sorts by each item's second value.</p>`,
+  example:`double = lambda x: x * 2\nprint(double(5))   # 10\n\npets = [("cat", 4), ("snake", 0), ("bird", 2)]\nprint(sorted(pets, key=lambda p: p[1]))\n# [('snake', 0), ('bird', 2), ('cat', 4)]`,
+  steps:[
+   {type:"quiz", code:`double = lambda x: x * 2\nprint(double(double(3)))`, q:"What is printed?", options:["6","12","9","An error"], answer:1,
+    why:"double(3) is 6, and double(6) is 12."},
+   {type:"code", prompt:"Sort <code>people</code> by age using a <code>lambda</code>, then print their names youngest first, as a list.", starter:`people = [("Ada", 36), ("Lin", 12), ("Bola", 25)]\n\n`,
+    expect:"['Lin', 'Bola', 'Ada']", requires:["lambda"], requiresMsg:"Sort with key=lambda p: p[1].",
+    hint:"by_age = sorted(people, key=lambda p: p[1])  then  print([name for name, age in by_age])", solution:`people = [("Ada", 36), ("Lin", 12), ("Bola", 25)]\nby_age = sorted(people, key=lambda p: p[1])\nprint([name for name, age in by_age])`}
+  ]},
+{ id:"starargs", world:8, title:"Bottomless Bag", blurb:"*args for any number of values",
+  lesson:`<p>Put <code>*</code> before a parameter and the function accepts <b>any number</b> of arguments. They arrive together as a tuple.</p>
+<p><code>def total(*nums)</code> can be called as <code>total(1, 2, 3)</code>, <code>total(5)</code> or even <code>total()</code>.</p>`,
+  example:`def total(*nums):\n    return sum(nums)\n\nprint(total(1, 2, 3))   # 6\nprint(total())          # 0`,
+  steps:[
+   {type:"quiz", code:`def count(*items):\n    return len(items)\n\nprint(count(1, "a", [2, 3]))`, q:"What is printed?", options:["4","3","1","An error"], answer:1,
+    why:"Three arguments were passed. The list [2, 3] counts as one."},
+   {type:"code", prompt:"Write <code>average(*nums)</code>. It returns the average of any numbers given, or <code>0</code> if none are given.", starter:`def average(nums):\n    return sum(nums) / len(nums)\n\nprint(average(4, 8))\n`,
+    test:`assert average(4, 8) == 6, "average(4, 8) should be 6"\nassert average(10) == 10, "average(10) should be 10"\nassert average(1, 2) == 1.5, "average(1, 2) should be 1.5"\nassert average() == 0, "average() should be 0, not a crash"`,
+    requires:["def\\s+average\\s*\\(\\s*\\*"], requiresMsg:"Accept any number of values with def average(*nums):",
+    hint:"def average(*nums):  then  if not nums: return 0  then  return sum(nums) / len(nums)", solution:`def average(*nums):\n    if not nums:\n        return 0\n    return sum(nums) / len(nums)\n\nprint(average(4, 8))`}
+  ]},
+{ id:"oracle", world:8, boss:true, badge:"oracle", title:"Boss: The Mountain Oracle", blurb:"Defaults, *args and tuples together",
+  lesson:`<p>The Oracle grades the climbers. Your report takes any number of scores and a pass mark with a default value, and gives back several answers at once.</p>
+<p>A function returns several values as a <b>tuple</b> just by listing them: <code>return a, b, c</code>.</p>`,
+  example:`def min_max(*nums):\n    return min(nums), max(nums)\n\nlow, high = min_max(4, 9, 2)\nprint(low, high)   # 2 9`,
+  steps:[
+   {type:"quiz", code:`def info(*nums, label="n"):\n    return label, len(nums)\n\nprint(info(5, 6, label="x"))`, q:"What is printed?", options:["('x', 2)","('n', 2)","x 2","('x', 3)"], answer:0,
+    why:"label is set by name to 'x', and the two numbers went into nums. A returned tuple prints with brackets."},
+   {type:"code", prompt:"Write <code>report(*scores, pass_mark=50)</code>. It returns a tuple of three things: how many scores passed (at least the pass mark), the best score, and the average rounded to 1 decimal place. With no scores, it returns <code>(0, 0, 0)</code>.", starter:`def report(*scores, pass_mark=50):\n    # count the passes, find the best, work out the average\n    return (0, 0, 0)\n\nprint(report(45, 80, 62))\n`,
+    test:`assert report(45, 80, 62) == (2, 80, 62.3), "report(45, 80, 62) should be (2, 80, 62.3)"\nassert report(45, 80, 62, pass_mark=70) == (1, 80, 62.3), "report(45, 80, 62, pass_mark=70) should be (1, 80, 62.3)"\nassert report(50) == (1, 50, 50.0), "a score equal to the pass mark passes: report(50) should be (1, 50, 50.0)"\nassert report() == (0, 0, 0), "report() should be (0, 0, 0)"`,
+    hint:"if not scores: return (0, 0, 0). Then passed = len([s for s in scores if s >= pass_mark]) and return passed, max(scores), round(sum(scores) / len(scores), 1)",
+    solution:`def report(*scores, pass_mark=50):\n    if not scores:\n        return (0, 0, 0)\n    passed = len([s for s in scores if s >= pass_mark])\n    return passed, max(scores), round(sum(scores) / len(scores), 1)\n\nprint(report(45, 80, 62))`}
+  ]},
+
+/* ---------- World 10: Legacy Keep ---------- */
+{ id:"dunder", world:9, title:"Name Tags", blurb:"__str__ for readable objects",
+  lesson:`<p>Printing an object normally shows something unhelpful like <code>&lt;__main__.Book object&gt;</code>.</p>
+<p>Give the class a <code>__str__</code> method that returns text, and both <code>print()</code> and <code>str()</code> use it.</p>`,
+  example:`class Pet:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f"Pet called {self.name}"\n\nprint(Pet("Monty"))\n# Pet called Monty`,
+  steps:[
+   {type:"quiz", code:`class Coin:\n    def __init__(self, value):\n        self.value = value\n\n    def __str__(self):\n        return f"{self.value} naira"\n\nprint(Coin(50))`, q:"What is printed?", options:["50","50 naira","Coin(50)","value naira"], answer:1,
+    why:"print uses __str__, which returns the value followed by ' naira'."},
+   {type:"code", prompt:"Add a <code>__str__</code> method to <code>Book</code> so that <code>print(book)</code> shows <code>Dune by Herbert</code>.", starter:`class Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\nbook = Book("Dune", "Herbert")\nprint(book)\n`,
+    test:`assert str(Book("Dune", "Herbert")) == "Dune by Herbert", 'str(Book("Dune", "Herbert")) should be "Dune by Herbert"'\nassert str(Book("Things Fall Apart", "Achebe")) == "Things Fall Apart by Achebe", 'each book should use its own title and author'`,
+    requires:["__str__"], requiresMsg:"Add a method called __str__ to the class.",
+    hint:`def __str__(self):  then  return f"{self.title} by {self.author}"  (indented inside the class)`, solution:`class Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def __str__(self):\n        return f"{self.title} by {self.author}"\n\nbook = Book("Dune", "Herbert")\nprint(book)`}
+  ]},
+{ id:"inherit", world:9, title:"Family Traits", blurb:"Inheritance",
+  lesson:`<p>A class can <b>inherit</b> from another: <code>class Wizard(Character):</code> gets all of Character's methods for free.</p>
+<p>Write a method with the same name in the child class to <b>override</b> it with new behaviour.</p>`,
+  example:`class Animal:\n    def speak(self):\n        return "..."\n\nclass Dog(Animal):\n    def speak(self):\n        return "Woof"\n\nclass Fish(Animal):\n    pass\n\nprint(Dog().speak(), Fish().speak())\n# Woof ...`,
+  steps:[
+   {type:"quiz", code:`class A:\n    def hi(self):\n        return "A"\n\nclass B(A):\n    pass\n\nprint(B().hi())`, q:"What is printed?", options:["A","B","An error","None"], answer:0,
+    why:"B has no hi method of its own, so it uses the one it inherits from A."},
+   {type:"code", prompt:"Make a <code>Wizard</code> class that inherits from <code>Character</code> and overrides <code>attack()</code> to return <code>12</code>.", starter:`class Character:\n    def __init__(self, name):\n        self.name = name\n\n    def attack(self):\n        return 5\n\n# write the Wizard class here\n\nmerlin = Wizard("Merlin")\nprint(merlin.name, merlin.attack())\n`,
+    test:`w = Wizard("Merlin")\nassert w.name == "Merlin", 'Wizard("Merlin").name should be "Merlin" (inherited from Character)'\nassert w.attack() == 12, "a wizard's attack() should return 12"\nassert isinstance(w, Character), "Wizard should inherit from Character"\nassert Character("Bob").attack() == 5, "a plain Character should still attack for 5"`,
+    requires:["class\\s+Wizard\\s*\\(\\s*Character\\s*\\)"], requiresMsg:"Start the class with class Wizard(Character):",
+    hint:"class Wizard(Character):  then, indented, def attack(self): return 12", solution:`class Character:\n    def __init__(self, name):\n        self.name = name\n\n    def attack(self):\n        return 5\n\nclass Wizard(Character):\n    def attack(self):\n        return 12\n\nmerlin = Wizard("Merlin")\nprint(merlin.name, merlin.attack())`}
+  ]},
+{ id:"superclass", world:9, title:"Calling the Elders", blurb:"super() and extending a parent",
+  lesson:`<p>When a child class needs its own <code>__init__</code>, call the parent's with <code>super().__init__(...)</code> so the parent still sets up its part.</p>
+<p><code>super()</code> works in any method: <code>super().attack() + 7</code> builds on the parent's answer.</p>`,
+  example:`class Character:\n    def __init__(self, name):\n        self.name = name\n\nclass Archer(Character):\n    def __init__(self, name, arrows):\n        super().__init__(name)\n        self.arrows = arrows\n\nrobin = Archer("Robin", 20)\nprint(robin.name, robin.arrows)\n# Robin 20`,
+  steps:[
+   {type:"quiz", code:`class A:\n    def score(self):\n        return 10\n\nclass B(A):\n    def score(self):\n        return super().score() + 5\n\nprint(B().score())`, q:"What is printed?", options:["10","15","5","An error"], answer:1,
+    why:"B's score calls A's score (10) through super(), then adds 5."},
+   {type:"code", prompt:"Give <code>Wizard</code> an <code>__init__(self, name, mana)</code> that calls <code>super().__init__(name)</code> and stores <code>mana</code>.", starter:`class Character:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 100\n\nclass Wizard(Character):\n    pass  # add __init__ here\n\nw = Wizard("Merlin", 50)\nprint(w.name, w.hp, w.mana)\n`,
+    test:`w = Wizard("Merlin", 50)\nassert w.name == "Merlin", "name should be stored by Character's __init__"\nassert w.hp == 100, "hp should be 100: call super().__init__(name) so Character sets it"\nassert w.mana == 50, "mana should be 50"\nassert Wizard("Ada", 7).mana == 7, "each wizard keeps its own mana"`,
+    requires:["super\\(\\)\\.__init__"], requiresMsg:"Call super().__init__(name) inside Wizard's __init__.",
+    hint:"def __init__(self, name, mana):  then  super().__init__(name)  then  self.mana = mana", solution:`class Character:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 100\n\nclass Wizard(Character):\n    def __init__(self, name, mana):\n        super().__init__(name)\n        self.mana = mana\n\nw = Wizard("Merlin", 50)\nprint(w.name, w.hp, w.mana)`}
+  ]},
+{ id:"recursion", world:9, title:"Echo Chamber", blurb:"Recursion",
+  lesson:`<p>A <b>recursive</b> function calls itself on a smaller version of the problem. It needs a <b>base case</b> that stops the calls, or it would echo forever.</p>
+<p>Factorial is the classic example: 4! is 4 × 3 × 2 × 1, and each step is n × (n − 1)!.</p>`,
+  example:`def countdown(n):\n    if n == 0:\n        print("Lift off!")\n    else:\n        print(n)\n        countdown(n - 1)\n\ncountdown(3)`,
+  steps:[
+   {type:"quiz", code:`def countdown(n):\n    if n == 0:\n        print("Go!")\n    else:\n        print(n)\n        countdown(n - 1)\n\ncountdown(2)`, q:"What is printed?", options:["2\n1\nGo!","Go!","2\n1\n0\nGo!","2\n1"], answer:0,
+    why:"countdown(2) prints 2 and calls countdown(1), which prints 1 and calls countdown(0). That's the base case: it prints Go! and stops."},
+   {type:"code", prompt:"Write a <b>recursive</b> <code>factorial(n)</code>. It returns 1 when n is 0 or 1, and otherwise <code>n * factorial(n - 1)</code>.", starter:`def factorial(n):\n    # base case first, then make factorial call itself\n    return n\n\nprint(factorial(5))\n`,
+    test:`assert factorial(5) == 120, "factorial(5) should be 120"\nassert factorial(1) == 1, "factorial(1) should be 1"\nassert factorial(0) == 1, "factorial(0) should be 1"\nassert factorial(10) == 3628800, "factorial(10) should be 3628800"`,
+    requires:["return[^\\n]*factorial\\s*\\("], requiresMsg:"Make factorial call itself: return n * factorial(n - 1).",
+    hint:"if n <= 1: return 1  then  return n * factorial(n - 1)", solution:`def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))`}
+  ]},
+{ id:"archmage", world:9, boss:true, badge:"archmage", title:"Final Boss: The Grand Archmage", blurb:"Classes, inheritance and dictionaries",
+  lesson:`<p>The Grand Archmage runs the realm's magic shop. To win, build a shop class and a discount shop that inherits from it.</p>
+<p>You'll need dictionaries, default values, inheritance and <code>super()</code>: everything from this section and the one before it.</p>`,
+  example:`class Shop:\n    def __init__(self):\n        self.items = {"wand": 300}\n\n    def price(self, item):\n        return self.items.get(item, 0)\n\nprint(Shop().price("wand"))    # 300\nprint(Shop().price("broom"))   # 0`,
+  steps:[
+   {type:"quiz", code:`class Shop:\n    def price(self):\n        return 200\n\nclass Sale(Shop):\n    def price(self):\n        return super().price() // 2\n\nprint(Sale().price())`, q:"What is printed?", options:["200","100","100.0","An error"], answer:1,
+    why:"super().price() is 200, and // 2 gives the whole number 100."},
+   {type:"code", prompt:"Finish both classes. <code>Shop.add(item, cost)</code> stores a cost and <code>Shop.price(item)</code> returns it, or 0 for an unknown item. <code>DiscountShop(percent=10)</code> inherits from <code>Shop</code>, and its <code>price</code> takes off its percent, rounded to the nearest whole number.", starter:`class Shop:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, item, cost):\n        pass\n\n    def price(self, item):\n        return 0\n\nclass DiscountShop(Shop):\n    def __init__(self, percent=10):\n        pass\n\n    def price(self, item):\n        pass\n\nsale = DiscountShop(25)\nsale.add("wand", 300)\nprint(sale.price("wand"))\n`,
+    test:`s = Shop()\ns.add("wand", 300)\ns.add("cloak", 150)\nassert s.price("wand") == 300, 'Shop: price("wand") should be 300 after add("wand", 300)'\nassert s.price("cloak") == 150, 'Shop: price("cloak") should be 150'\nassert s.price("dragon") == 0, "Shop: an unknown item should cost 0"\nd = DiscountShop(25)\nd.add("wand", 300)\nassert d.price("wand") == 225, "DiscountShop(25): a 300 wand should cost 225"\nd2 = DiscountShop()\nd2.add("potion", 99)\nassert d2.price("potion") == 89, "DiscountShop(): the default 10% off 99 should round to 89"\nassert d2.price("dragon") == 0, "DiscountShop: an unknown item should cost 0"\nassert isinstance(d, Shop), "DiscountShop should inherit from Shop"`,
+    hint:"In DiscountShop.__init__: super().__init__() and self.percent = percent. In its price: full = super().price(item), then return round(full * (100 - self.percent) / 100)",
+    solution:`class Shop:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, item, cost):\n        self.items[item] = cost\n\n    def price(self, item):\n        return self.items.get(item, 0)\n\nclass DiscountShop(Shop):\n    def __init__(self, percent=10):\n        super().__init__()\n        self.percent = percent\n\n    def price(self, item):\n        full = super().price(item)\n        return round(full * (100 - self.percent) / 100)\n\nsale = DiscountShop(25)\nsale.add("wand", 300)\nprint(sale.price("wand"))`}
   ]}
 ];
 </script>
@@ -665,7 +850,7 @@ const FIREBASE_SDK = [
 
 /* ===================== state ===================== */
 const KEY = "pyquest.v1";
-const RANKS = [[0,"Hatchling"],[80,"Coiler"],[200,"Scripter"],[380,"Pythonista"],[600,"Serpent Sage"],[880,"Code Wizard"],[1200,"Python Legend"]];
+const RANKS = [[0,"Hatchling"],[80,"Coiler"],[200,"Scripter"],[380,"Pythonista"],[600,"Serpent Sage"],[880,"Code Wizard"],[1200,"Python Legend"],[1650,"Python Master"],[2200,"Grandmaster Coder"]];
 const DIFFS = [
  {id:"beginner", label:"Beginner", hearts:5, hints:true, hintCost:0, revealAfter:1, typed:false, strip:false, mult:1,
   desc:"5 hearts per level, free hints, and the answer appears after one miss."},
@@ -687,16 +872,19 @@ const BADGES = [
  {id:"w4",     name:"Sharp Slicer", desc:"Clear Slice Market", m:"W5"},
  {id:"gremlin",name:"Bug Hunter", desc:"Defeat the Swamp Gremlin", m:"BOSS"},
  {id:"w5",     name:"Swamp Survivor", desc:"Clear Error Swamp", m:"W6"},
- {id:"king",   name:"Crown of Python", desc:"Defeat the Python King and clear every world", m:"KING"},
+ {id:"king",   name:"Crown of Python", desc:"Defeat the Python King", m:"KING"},
  {id:"streak3",name:"On a Roll", desc:"Play 3 days in a row", m:"3D"},
  {id:"practice5",name:"Sharpened", desc:"Finish 5 practice rounds", m:"P5"},
  {id:"combo8", name:"Hot Hands", desc:"Get 8 answers in a row right in practice", m:"×8"},
  {id:"ironwill",name:"Iron Will", desc:"Defeat any boss on Expert", m:"EXP"},
  {id:"grandmaster",name:"Grandmaster", desc:"Clear every level on Expert", m:"GM"},
+ {id:"harbour",name:"Harbour Hero", desc:"Defeat the Harbour Master", m:"BOSS"},
+ {id:"oracle", name:"Summit Sage", desc:"Defeat the Mountain Oracle", m:"BOSS"},
+ {id:"archmage",name:"Grand Champion", desc:"Defeat the Grand Archmage, the final boss", m:"ARCH"},
  {id:"daily7", name:"Seven Sunrises", desc:"Finish the daily challenge 7 days in a row", m:"7D"},
  {id:"tinkerer",name:"Tinkerer", desc:"Save your first program in the code playground", m:"CODE"},
  {id:"certified",name:"Certified", desc:"Earn your first section certificate", m:"CERT"},
- {id:"graduate",name:"Graduate", desc:"Earn all three section certificates", m:"GRAD"}
+ {id:"graduate",name:"Graduate", desc:"Earn every section certificate", m:"GRAD"}
 ];
 function fresh(){ return {xp:0, done:{}, best:{}, times:{}, miss:{}, badges:[], streak:0, last:null, diff:1, diffChosen:false, practiced:0, updated:0,
   week:null,                         // {id:"2026-W50", xp} XP earned this leaderboard week
@@ -1084,6 +1272,42 @@ const GEN = {
    wrong:[`print(${b} + ${c})`,`print(${a} + ${c})`,`print(${a})`], why:`v starts at ${a}, then grows by ${b} and ${c}.`}; }
 };
 GEN.methods = GEN.classes;
+// Section 4 generators. Same shape as above: answers are found by running the code.
+Object.assign(GEN, {
+ tuples:()=>{ const a=ri(1,9), b=ri(1,9), c=ri(2,9); return pick([
+   {code:`a, b = ${a}, ${b}\na, b = b, a + b\nprint(a, b)`, wrong:[`print(${a}, ${a+b})`,`print(${b}, ${a})`,`print(${a+b}, ${b})`], why:`The right side is worked out first: (${b}, ${a+b}). Then it's unpacked into a and b.`},
+   {code:`t = (${a}, ${b}, ${c})\nx, y, z = t\nprint(y * z)`, wrong:[`print(${a} * ${b})`,`print(${a} * ${c})`,`print(${b} + ${c})`], why:`Unpacking gives x = ${a}, y = ${b} and z = ${c}.`}]); },
+ sets:()=>{ const base=Array.from({length:ri(5,8)},()=>ri(1,6)); const L=JSON.stringify(base).replace(/,/g,", "); return pick([
+   {code:`nums = ${L}\nprint(len(set(nums)))`, wrong:[`print(len(${L}))`,`print(len(set(${L})) + 1)`,`print(len(set(${L})) - 1)`], why:"A set keeps each value once. Count the different numbers."},
+   {code:`nums = ${L}\nprint(sorted(set(nums)))`, wrong:[`print(sorted(${L}))`,`print(${L})`,`print(sorted(set(${L}), reverse=True))`], why:"set removes repeats, and sorted puts what's left in order."}]); },
+ sorting:()=>{ const w=shuffle(WORDS).slice(0,4), W=JSON.stringify(w).replace(/,/g,", "); const n=shuffle([3,8,1,6,4,9,2]).slice(0,5), N=JSON.stringify(n).replace(/,/g,", "); return pick([
+   {code:`print(sorted(${W}, key=len))`, wrong:[`print(sorted(${W}))`,`print(sorted(${W}, key=len, reverse=True))`,`print(${W})`,`print(sorted(${W}, reverse=True))`], why:"key=len sorts by length, shortest first. Words of the same length keep their original order."},
+   {code:`nums = ${N}\nprint(sorted(nums, reverse=True)[:2])`, wrong:[`print(sorted(${N})[:2])`,`print(sorted(${N}, reverse=True)[-2:])`,`print(${N}[:2])`], why:"reverse=True puts the biggest first, then [:2] keeps the first two."}]); },
+ pairs:()=>{ const w=shuffle(WORDS).slice(0,4), W=JSON.stringify(w).replace(/,/g,", "), k=ri(1,3); const nums=[ri(1,9),ri(1,9),ri(1,9)], M=JSON.stringify(nums).replace(/,/g,", "); return pick([
+   {code:`for i, word in enumerate(${W}):\n    if i == ${k}:\n        print(word)`, wrong:[`print(${JSON.stringify(w[k-1])})`,`print(${JSON.stringify(w[(k+1)%4])})`], lit:[String(k)], why:`enumerate counts from 0, so position ${k} is item number ${k+1}.`},
+   {code:`total = 0\nfor a, b in zip(${M}, [10, 20, 30]):\n    total += a * b\nprint(total)`, wrong:[`print(${nums.reduce((x,y)=>x+y,0)} * 60)`,`print(${nums[0]}*10 + ${nums[1]}*10 + ${nums[2]}*10)`,`print(${nums[0]}*30 + ${nums[1]}*20 + ${nums[2]}*10)`], why:"zip pairs the lists item by item: first with first, second with second."}]); },
+ modules:()=>{ const x=ri(2,9)+ri(1,9)/10, y=ri(2,9)+ri(1,9)/10; return pick([
+   {code:`import math\nprint(math.floor(${x}) + math.ceil(${y}))`, wrong:[`import math\nprint(math.ceil(${x}) + math.floor(${y}))`,`import math\nprint(math.ceil(${x}) + math.ceil(${y}))`,`import math\nprint(math.floor(${x}) + math.floor(${y}))`,`print(${x} + ${y})`], why:`floor rounds ${x} down and ceil rounds ${y} up.`},
+   (v => ({code:`import math\nprint(math.sqrt(${v*v}) * 2)`, wrong:[`print(${v} * 2)`,`print(${v*v} * 2)`,`print(${v} + 2)`], lit:["An error"], why:"math.sqrt always gives a decimal, so the answer ends in .0."}))(ri(2,9))]); },
+ defaults:()=>{ const a=ri(2,6), b=ri(2,5), c=b+ri(1,4); return {code:`def f(a, b=${b}):\n    return a * b\n\nprint(f(${a}) + f(${a}, ${c}))`,
+   wrong:[`print(${a} * ${b} * 2)`,`print(${a} * ${c} * 2)`,`print(${a} + ${b} + ${c})`], why:`f(${a}) uses the default b=${b}. f(${a}, ${c}) replaces it with ${c}.`}; },
+ lambdas:()=>{ const k=ri(2,5), m=ri(1,9), n=ri(2,9); return pick([
+   {code:`f = lambda x: x * ${k} + ${m}\nprint(f(${n}))`, wrong:[`print(${n} * (${k} + ${m}))`,`print(${n} * ${k})`,`print((${n} + ${m}) * ${k})`], why:`f(${n}) is ${n} × ${k}, plus ${m}.`},
+   {code:`pets = [("cat", ${k}), ("owl", ${m}), ("eel", ${n})]\nprint(sorted(pets, key=lambda p: p[1])[0][0])`, wrong:[`print(sorted([("cat", ${k}), ("owl", ${m}), ("eel", ${n})], key=lambda p: p[1])[-1][0])`], lit:["cat","owl","eel"], why:"The lambda sorts by each pet's number. [0][0] is the name of the smallest."}]); },
+ starargs:()=>{ const k=ri(2,5), n=ri(1,9); return pick([
+   {code:`def g(*xs):\n    return len(xs) * ${k}\n\nprint(g(${n}, [${n}, ${n+1}], "${pick(WORDS)}"))`, wrong:[`print(4 * ${k})`,`print(1 * ${k})`,`print(2 * ${k})`], why:"Three arguments were passed. A list counts as one argument."},
+   {code:`def g(first, *rest):\n    return first + len(rest)\n\nprint(g(${n}, ${k}, ${k}, ${k}))`, wrong:[`print(${n} + 4)`,`print(${n} + ${k*3})`,`print(${n})`], why:`first gets ${n}, and the other three values go into rest.`}]); },
+ dunder:()=>{ const n=ri(2,9), thing=pick(["apple","coin","scroll","gem"]); return {code:`class Stack:\n    def __init__(self, n, thing):\n        self.n = n\n        self.thing = thing\n\n    def __str__(self):\n        return f"{self.n} x {self.thing}"\n\nprint(Stack(${n}, "${thing}"))`,
+   lit:[thing, `${thing} x ${n}`, "<__main__.Stack object>"], why:"print uses the text that __str__ returns."}; },
+ inherit:()=>{ const k=ri(2,5), m=k+ri(1,4); return {code:`class A:\n    def v(self):\n        return ${k}\n\nclass B(A):\n    def v(self):\n        return ${m}\n\nclass C(A):\n    pass\n\nprint(B().v() + C().v())`,
+   wrong:[`print(${k} * 2)`,`print(${m} * 2)`,`print(${m})`], why:`B overrides v and returns ${m}. C inherits A's v, which returns ${k}.`}; },
+ superclass:()=>{ const k=ri(2,9), m=ri(2,5); return {code:`class A:\n    def v(self):\n        return ${k}\n\nclass B(A):\n    def v(self):\n        return super().v() * ${m}\n\nprint(B().v())`,
+   wrong:[`print(${k})`,`print(${m})`,`print(${k} + ${m})`], why:`super().v() runs A's version (${k}), then B multiplies it by ${m}.`}; },
+ recursion:()=>{ const n=ri(3,7); return pick([
+   {code:`def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(${n}))`, wrong:[`print(${n})`,`print(${n} * ${n+1})`,`print(${(n-1)*n/2})`], why:`f adds ${n} + ${n-1} + … + 1, then the base case returns 0.`},
+   {code:`def f(n):\n    if n <= 1:\n        return 1\n    return 2 * f(n - 1)\n\nprint(f(${n}))`, wrong:[`print(2 * ${n})`,`print(${Math.pow(2,n)})`,`print(${n})`], why:`Each call doubles the one below it, and f(1) is 1. So f(${n}) is 2 multiplied by itself ${n-1} times.`}]); }
+});
+
 
 /* ===================== rendering helpers ===================== */
 const app = document.getElementById("app");
@@ -1096,7 +1320,8 @@ const setMode = m => { try{ m ? localStorage.setItem(MODE_KEY, m) : localStorage
 const SECTIONS = [
   {name:"Foundations", desc:"Printing, variables, numbers, text and decisions", worlds:[0,1]},
   {name:"Core Skills", desc:"Loops, lists, functions and dictionaries", worlds:[2,3]},
-  {name:"Advanced", desc:"Text tools, errors, list tricks and classes", worlds:[4,5,6]}
+  {name:"Advanced", desc:"Text tools, errors, list tricks and classes", worlds:[4,5,6]},
+  {name:"Pro Skills", desc:"Tuples, sets, sorting, modules, inheritance and recursion", worlds:[7,8,9]}
 ];
 const PAR_SECONDS = {level:240, boss:360};       // target time at Intermediate
 const PAR_FACTOR = [1.5, 1, 0.75];               // Beginner gets longer, Expert shorter
