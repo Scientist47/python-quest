@@ -18,6 +18,11 @@ The whole game is one HTML file with no server or sign-up. This project also wra
 - **Leaderboard.** Weekly and all-time XP rankings for signed-in players, showing only a display name they choose.
 - **Code playground.** Write and run any Python, including programs that ask questions with `input()`, and save up to 30 programs.
 - **Certificates.** A certificate image for each finished section, with the player's name, date, stars and difficulty.
+- **Classroom mode.** Teachers create a class code, students join it, and the teacher follows everyone's progress.
+- **Install and play offline.** The website installs like an app and keeps working without internet after the first visit.
+- **Turtle graphics.** The playground draws pictures with `import turtle`.
+- **Sound and celebrations.** Sounds, vibration and confetti, with a mute switch.
+- **Game-stats dashboard** for the owner: anonymous counts of players and of how each level goes.
 - **Email accounts with cloud saves.** Players can continue on any device, or play as a guest.
 - **Four course sections** (Foundations, Core Skills, Advanced, Pro Skills) that group the worlds and unlock in order.
 - **A lesson timer.** Finishing faster than the target time earns bonus XP.
@@ -137,7 +142,8 @@ The playground is a free editor for any Python the game's engine supports.
 - **Running code:** **Run** shows output as it's printed, and `input()` asks for an answer in the output area.
 - **Limits:** programs stop after 15 seconds, and **Stop** ends one early.
 - **Saving:** save up to 30 programs of up to 10,000 characters each. Signed-in players get them on every device.
-- **Examples:** Hello, Guess the number, Times table and Shopping list.
+- **Examples:** Hello, Guess the number, Times table, Turtle spiral, Turtle star and Shopping list.
+- **Turtle graphics:** code that starts with `import turtle` gets a drawing area below the editor. Drawings can take up to 60 seconds, and `turtle.done()` is fine to use.
 
 ### Certificates
 
@@ -146,6 +152,43 @@ Finishing every level in a section earns a certificate.
 - **Where:** find it in that section on the map, on the level result screen, and in the profile.
 - **What it shows:** the player's name (editable), the section and its worlds, the date it was finished, levels, stars and the lowest difficulty used across the section.
 - **Saving it:** on the website, **Download image** saves a PNG. In the Android app, take a screenshot or use the website.
+
+### Classroom
+
+Classroom mode lets a teacher follow a group of students. Everyone needs an account.
+
+- **Teachers:** open **Classroom** on the map (or from the profile) and create a class. Each class gets a 6-character code, like `K7PQ2M`. A teacher can run up to 20 classes.
+- **Students:** open **Classroom**, enter the code and the name the teacher should see, and tap **Join class**. Before joining they're told exactly what the teacher will see.
+- **What the teacher sees:**
+  - each student's name, XP, levels finished, stars, streak and the day they last played;
+  - the level they're on, and up to three levels where they keep getting answers wrong;
+  - totals for the class, including how many played this week and how many may need help.
+- **What the teacher can do:** sort the table, download it as a spreadsheet (CSV, on the website), remove a student, or delete the class.
+- **What the teacher never sees:** students' emails or their answers.
+- **Updates:** a student's row updates whenever they play while signed in. Leaving a class stops the sharing straight away.
+
+### Sound and celebrations
+
+- **Sounds:** right and wrong answers, level complete, new trophies and new ranks each have their own sound. They're made in the browser, so there are no sound files.
+- **Vibration:** phones that support it buzz briefly on a wrong answer.
+- **Confetti:** for finished levels, perfect rounds, new ranks and certificates.
+- **Settings:** **Profile → Sound and effects** turns sound and vibration off. Confetti is skipped when the device asks for reduced motion.
+
+### Install and play offline (website)
+
+- **Installing:** in Chrome or Edge, the map shows **Install Python Quest** when the browser allows it. On an iPhone, use **Share → Add to Home Screen**.
+- **Offline:** after one visit with internet, the game works offline, including lessons, practice, the daily challenge and the playground. A banner shows while offline, and progress syncs when the connection returns.
+- **How it works:** a service worker (`sw.js`, written by `npm run build`) keeps the page, the Python engine, Firebase and the fonts. Each build gives it a new version, so players get updates on their next visit with internet.
+- **Android app:** it already has everything built in, so it doesn't use this.
+
+### Game-stats dashboard (owner only)
+
+The account in `ADMIN_EMAILS` (in `src/index.html`) sees **Profile → Game stats**. The same email must also be in `isAdmin()` in `firestore.rules`, and the account's email must be verified.
+
+- **Daily numbers:** active devices, new devices, levels finished, daily challenges and practice rounds, with a 14-day chart.
+- **Every level:** how often it was started, finished and lost (out of hearts), and its finish rate. Levels finished less than half the time (after at least 5 starts) are marked **Hard**.
+- **Privacy:** counts are anonymous. No names, emails or account IDs are sent, and the database rules only let each write raise a counter by 1.
+- **Accuracy:** a person on two devices counts twice, and counts start from the day this was published.
 
 ### Ranks
 
@@ -332,7 +375,7 @@ Accounts use [Firebase](https://firebase.google.com), Google's free service for 
 3. **Create the database:**
    1. Open **Databases & Storage → Firestore → Create database**.
    2. Pick a location near your players, e.g. `europe-west`, and start in **production mode**.
-   3. Open the **Rules** tab, replace everything with the contents of `firestore.rules` from this project, and click **Publish**. Do this again whenever `firestore.rules` changes. The leaderboard needs the version that includes `leaderboard` and `weekly`.
+   3. Open the **Rules** tab, replace everything with the contents of `firestore.rules` from this project, and click **Publish**. Do this again whenever `firestore.rules` changes. The leaderboard, classrooms and game stats each need the latest version.
 4. **Get your settings:**
    1. Click the gear icon, then **Project settings → General → Your apps**, and click the web icon `</>`.
    2. Name the app `Python Quest` and click **Register app**. Leave "Firebase Hosting" unticked.

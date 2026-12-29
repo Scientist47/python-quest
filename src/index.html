@@ -279,6 +279,38 @@ textarea.editor.tall{min-height:280px}
 .certs small{color:var(--muted);font-size:.82rem}
 .switch{display:flex;align-items:center;gap:10px;font-weight:700}
 .switch input{width:20px;height:20px;accent-color:var(--blue)}
+/* sound, offline, classroom, stats */
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
+.net{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:30;background:var(--ink);color:var(--bg);font-weight:700;font-size:.85rem;padding:8px 14px;border-radius:999px;max-width:calc(100% - 32px);text-align:center}
+.newbadge.rank-up{background:var(--blue);color:#fff}
+.turtle-wrap{display:grid;gap:8px}
+.turtle{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:200px}
+.row-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#jCode{font-family:var(--f-code);letter-spacing:.2em;text-transform:uppercase}
+.class-code{grid-template-columns:1fr auto;align-items:center}
+.class-code > div{display:grid;gap:2px}
+.class-code .panel-note{grid-column:1/-1}
+.code-big{font-family:var(--f-code);font-size:2rem;letter-spacing:.18em;color:var(--blue)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.dtable{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.dtable th,table.dtable td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+table.dtable td:nth-child(2){white-space:normal;min-width:140px}
+table.roster td:nth-child(6),table.roster td:nth-child(7){white-space:normal;min-width:120px}
+table.dtable thead th{background:var(--surface-2);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.dtable tr.hard td{background:var(--bad-bg)}
+table.roster tr.idle td{color:var(--muted)}
+.sort{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.sort.on{color:var(--blue);text-decoration:underline}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:800;margin:1px 0}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.stats-tally{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.chart-wrap .cbar{fill:var(--blue);opacity:.55}
+.chart-wrap .cbar-today{fill:var(--blue)}
+.chart-wrap .bar-val{font:700 12px var(--f-body);fill:var(--ink)}
+.chart-wrap .bar-lab{font:600 11px var(--f-body);fill:var(--muted)}
+.chart-wrap .grid{stroke:var(--line);stroke-width:1}
+.empty > svg{width:44px;height:44px;color:var(--blue)}
 /* sections */
 details.section{margin-top:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:0 14px}
 details.section[open]{padding-bottom:14px}
@@ -837,6 +869,8 @@ const FIREBASE_CONFIG = {
 // Sign-in buttons to show besides email. Each must also be switched on in Firebase (see README).
 // They run on the website only: Google and Facebook don't allow sign-in inside an app's built-in browser.
 const SOCIAL_SIGN_IN = ["google", "facebook"];
+// The signed-in account(s) that can open the game-stats dashboard. Keep in step with isAdmin() in firestore.rules.
+const ADMIN_EMAILS = ["adewuyioke@gmail.com"];
 const PRIVACY_URL = "privacy.html";
 // Firebase App Check for the website: paste your reCAPTCHA Enterprise site key here (README: "App Check").
 // Empty = App Check off. The Android app doesn't use it: reCAPTCHA can't run inside the app's built-in browser.
@@ -891,7 +925,11 @@ function fresh(){ return {xp:0, done:{}, best:{}, times:{}, miss:{}, badges:[], 
   daily:null, dailyStreak:0, dailyLast:null, freezes:0,
   snippets:[], snippetsDeleted:[], playDraft:null,
   certs:{}, certName:"",
-  lbShow:true, lbName:"", lbWeeks:[]}; }
+  lbShow:true, lbName:"", lbWeeks:[],
+  sound:true,
+  classes:[], classesLeft:[],         // classes this player joined: {code, name, teacher, as}
+  teaching:[], classesDeleted:[]};  // classes this player runs: {code, name}
+}
 // Progress is stored per player: guests under KEY, signed-in players under KEY + their account id.
 let storeKey = KEY;
 function loadLocal(key){
@@ -939,6 +977,13 @@ function mergeProgress(a, b){
   m.certs = Object.assign({}, b.certs); for(const [k,v] of Object.entries(a.certs||{})) m.certs[k] = m.certs[k] && m.certs[k] < v ? m.certs[k] : v;
   m.certName = newer.certName || ""; m.lbShow = newer.lbShow !== false; m.lbName = newer.lbName || "";
   m.lbWeeks = [...new Set([...(a.lbWeeks||[]), ...(b.lbWeeks||[])])];
+  m.sound = newer.sound !== false;
+  const byCode = (xs, gone) => { const o = {}; for(const x of xs) if(x && !gone.includes(x.code)) o[x.code] = o[x.code] || x; return Object.values(o); };
+  m.classesLeft = [...new Set([...(a.classesLeft||[]), ...(b.classesLeft||[])])].slice(-100);
+  m.classesDeleted = [...new Set([...(a.classesDeleted||[]), ...(b.classesDeleted||[])])].slice(-100);
+  // a class left on one device stays left, unless it was joined again more recently on the other
+  m.classes = byCode([...(newer.classes||[]), ...((newer===a?b:a).classes||[])], newer.classesLeft||[]);
+  m.teaching = byCode([...(a.teaching||[]), ...(b.teaching||[])], m.classesDeleted);
   return m;
 }
 
@@ -988,7 +1033,7 @@ const Cloud = (() => {
       status = "synced"; lastSync = Date.now();
     }catch(e){ status = "offline"; }
     notify();
-    if(status === "synced") await syncScores();
+    if(status === "synced"){ await syncScores(); await syncClasses(); }
   }
   /* ---------- leaderboard ----------
      leaderboard/{uid}             {name, xp}   all-time XP
@@ -1021,6 +1066,56 @@ const Cloud = (() => {
     lbState = "ok";
     return rows;
   }
+  /* ---------- classrooms ----------
+     classes/{code}                 {name, teacherUid, teacherName, created}
+     classes/{code}/members/{uid}   a student's progress summary; only that student and the teacher can read it */
+  const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const classRef = code => db.collection("classes").doc(code);
+  async function getClass(code){ await init(); const d = await classRef(code).get(); return d.exists ? Object.assign({code}, d.data()) : null; }
+  async function createClass(name){
+    await init();
+    for(let t=0; t<6; t++){
+      let code = ""; for(let k=0; k<6; k++) code += CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];
+      if((await classRef(code).get()).exists) continue;
+      await classRef(code).set({name: name.slice(0,40), teacherUid: user.uid, teacherName: (user.displayName || "Teacher").slice(0,40), created: firebase.firestore.FieldValue.serverTimestamp()});
+      return code;
+    }
+    throw new Error("Couldn't make a class code. Try again.");
+  }
+  const memberDoc = (summary) => Object.assign(summary, {updatedAt: firebase.firestore.FieldValue.serverTimestamp()});
+  async function joinClass(code, as){ await classRef(code).collection("members").doc(user.uid).set(memberDoc(classSummary(as))); }
+  async function leaveClass(code){ await classRef(code).collection("members").doc(user.uid).delete(); }
+  async function syncClasses(){
+    if(!user) return;
+    for(const c of (S.classes||[])){
+      try{ await classRef(c.code).collection("members").doc(user.uid).set(memberDoc(classSummary(c.as))); }
+      catch(e){ console.warn("class sync", c.code, e); }
+    }
+  }
+  async function classMembers(code){
+    const snap = await classRef(code).collection("members").get(), rows = [];
+    snap.forEach(d => { const v = d.data(); rows.push({uid: d.id, name: String(v.name||"Student"), xp: +v.xp||0, levels: +v.levels||0, stars: +v.stars||0, streak: +v.streak||0,
+      lastActive: String(v.lastActive||""), current: String(v.current||""), struggling: Array.isArray(v.struggling) ? v.struggling.map(String) : []}); });
+    return rows;
+  }
+  async function removeMember(code, uid){ await classRef(code).collection("members").doc(uid).delete(); }
+  async function deleteClass(code){
+    const snap = await classRef(code).collection("members").get(), ids = []; snap.forEach(d => ids.push(d.id));
+    for(const id of ids) await classRef(code).collection("members").doc(id).delete();
+    await classRef(code).delete();
+  }
+  /* ---------- anonymous stats (see trackDay) ---------- */
+  async function bump(col, id, field){
+    try{ if(!(await init())) return; await db.collection(col).doc(id).set({[field]: firebase.firestore.FieldValue.increment(1)}, {merge: true}); }
+    catch(e){ /* best effort: stats never get in the player's way */ }
+  }
+  async function statsRead(days){
+    await init();
+    const out = {days: [], levels: {}};
+    for(const d of days){ const s = await db.collection("stats_days").doc(d).get(); out.days.push(Object.assign({day: d}, s.exists ? s.data() : {})); }
+    const snap = await db.collection("stats_levels").get(); snap.forEach(d => { out.levels[d.id] = d.data(); });
+    return out;
+  }
   function queuePush(){ if(!user) return; status = "saving"; notify(); clearTimeout(timer); timer = setTimeout(push, 1200); }
   function notify(){ listeners.forEach(f => { try{ f(status); }catch(e){} }); }
   const ERR = {
@@ -1044,6 +1139,7 @@ const Cloud = (() => {
   const QUIET = ["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"];
   return {
     enabled, init, currentUser, pull, push, queuePush, nice, syncScores, leaderboard, scoreName,
+    getClass, createClass, joinClass, leaveClass, classMembers, removeMember, deleteClass, bump, statsRead,
     get lbState(){ return lbState; },
     get user(){ return user; }, set user(u){ user = u; status = u ? "synced" : "local"; },
     get status(){ return status; }, get lastSync(){ return lastSync; },
@@ -1070,6 +1166,8 @@ const Cloud = (() => {
       const signedIn = Date.parse(user.metadata.lastSignInTime || 0);
       if(Date.now() - signedIn > 4 * 60 * 1000) throw {code: "auth/requires-recent-login"};
       try{ await removeScores(); }catch(e){ console.warn("leaderboard cleanup", e); }   // fine if the leaderboard rules aren't published yet
+      for(const c of (S.classes||[])) try{ await leaveClass(c.code); }catch(e){ console.warn("class cleanup", e); }
+      for(const c of (S.teaching||[])) try{ await deleteClass(c.code); }catch(e){ console.warn("class cleanup", e); }
       await db.collection("players").doc(user.uid).delete();
       await user.delete();
       user = null; status = "local";
@@ -1112,7 +1210,9 @@ function weekId(d=new Date()){
 const weekXP = () => S.week && S.week.id===weekId() ? S.week.xp : 0;
 function addXP(n){
   n = Math.round(n); if(!n) return;
+  const before = rankOf(S.xp);
   S.xp += n;
+  if(rankOf(S.xp) > before) rankUp = RANKS[rankOf(S.xp)][1];
   const w = weekId(); if(!S.week || S.week.id!==w) S.week = {id:w, xp:0};
   S.week.xp += n;
 }
@@ -1142,6 +1242,9 @@ const I = {
  user:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
  timer:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>`,
  chevron:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+ school:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>`,
+ chart:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
+ speaker:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`,
  trophy:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 21h8M9 17h6"/></svg>`,
  code:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>`,
  calendar:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>`,
@@ -1357,7 +1460,7 @@ async function enterAccount(u, carryGuest){
   S = st; save();
   afterLogin();
 }
-function afterLogin(){ if(!S.diffChosen) renderDifficulty(true); else { renderMap(); checkApk(); } window.scrollTo(0,0); }
+function afterLogin(){ trackDay(); if(!S.diffChosen) renderDifficulty(true); else { renderMap(); checkApk(); } window.scrollTo(0,0); }
 
 // Pop-up sign-in doesn't work inside the Android app's built-in browser, so the app offers email only.
 const socialList = () => IN_APP ? [] : SOCIAL_SIGN_IN.filter(p => p === "google" || p === "facebook");
@@ -1499,6 +1602,12 @@ function renderProfile(){
       <label class="field"><span>Leaderboard name</span><input id="lbName" maxlength="20" placeholder="${esc(Cloud.scoreName())}" value="${esc(S.lbName||"")}" ${S.lbShow===false?"disabled":""}></label>
       <p class="panel-note">Other signed-in players see this name and your XP. Your email is never shown.</p>
     </section>` : ""}
+    <section class="card"><h3 class="section-label">Sound and effects</h3>
+      <label class="switch"><input type="checkbox" id="sndOn" ${S.sound!==false?"checked":""}><span>Sounds and vibration</span></label>
+      <p class="panel-note">Confetti and other motion follow your device's reduce-motion setting.</p>
+    </section>
+    ${Cloud.enabled ? `<section class="card"><div class="row-between"><span><b>Classroom</b> <span class="panel-note">· ${(S.classes||[]).length} joined · ${(S.teaching||[]).length} teaching</span></span><button class="btn" id="toClassP">Open</button></div></section>` : ""}
+    ${isAdmin() ? `<section class="card"><div class="row-between"><span><b>Game stats</b> <span class="panel-note">· only you can see this</span></span><button class="btn run" id="toStats">${I.chart} Open</button></div></section>` : ""}
     <section class="card"><h3 class="section-label">Difficulty</h3>
       <div class="row-between"><span><b>${D().label}</b> <span class="panel-note">· ${D().hearts} hearts · ${D().mult}× XP</span></span><button class="btn" id="chDiff">Change</button></div>
     </section>
@@ -1515,6 +1624,9 @@ function renderProfile(){
   window.scrollTo(0,0);
   document.getElementById("back").onclick = () => { renderMap(); window.scrollTo(0,0); };
   document.getElementById("chDiff").onclick = () => renderDifficulty(false);
+  document.getElementById("sndOn").onchange = e => { S.sound = e.target.checked; save(); if(S.sound){ FX.unlock(); FX.play("right"); } };
+  const tcp = document.getElementById("toClassP"); if(tcp) tcp.onclick = renderClassroom;
+  const ts = document.getElementById("toStats"); if(ts) ts.onclick = renderStats;
   app.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => renderCertificate(+b.dataset.cert, renderProfile));
   const lbShow = document.getElementById("lbShow"), lbName = document.getElementById("lbName");
   if(lbShow) lbShow.onchange = async () => { S.lbShow = lbShow.checked; lbName.disabled = !lbShow.checked; save();
@@ -1597,7 +1709,9 @@ function renderMap(){
   </div>
   <nav class="tiles" aria-label="More">
     ${Cloud.enabled ? `<button class="tile" id="toBoard"><span class="tile-icon">${I.trophy}</span><span><b>Leaderboard</b><small>${weekXP()} XP this week</small></span></button>` : ""}
-    <button class="tile" id="toPlay"><span class="tile-icon">${I.code}</span><span><b>Code playground</b><small>${(S.snippets||[]).length ? `${S.snippets.length} saved program${S.snippets.length>1?"s":""}` : "Write and run your own Python"}</small></span></button>
+    ${Cloud.enabled ? `<button class="tile" id="toClass"><span class="tile-icon">${I.school}</span><span><b>Classroom</b><small>${(S.teaching||[]).length ? `Teaching ${S.teaching.length} class${S.teaching.length>1?"es":""}` : (S.classes||[]).length ? esc(S.classes[0].name) : "Join your teacher's class"}</small></span></button>` : ""}
+    <button class="tile" id="toPlay"><span class="tile-icon">${I.code}</span><span><b>Code playground</b><small>${(S.snippets||[]).length ? `${S.snippets.length} saved program${S.snippets.length>1?"s":""}` : "Write, run and draw with Python"}</small></span></button>
+    ${installTile()}
   </nav>
   ${IN_APP ? "" : `<section class="appcard" aria-labelledby="appLabel">
     <span class="pr-icon">${I.android}</span>
@@ -1647,6 +1761,8 @@ function renderMap(){
   const dl=document.getElementById("daily"); if(dl) dl.onclick=startDaily;
   const tb=document.getElementById("toBoard"); if(tb) tb.onclick=()=>renderLeaderboard("week");
   document.getElementById("toPlay").onclick=renderPlayground;
+  const tc=document.getElementById("toClass"); if(tc) tc.onclick=renderClassroom;
+  wireInstall(); netBanner();
   app.querySelectorAll("[data-cert]").forEach(b=>b.onclick=e=>{ e.preventDefault(); renderCertificate(+b.dataset.cert, renderMap); });
   document.getElementById("profileBtn").onclick=renderProfile;
   document.getElementById("toProfile").onclick=renderProfile;
@@ -1708,7 +1824,7 @@ function renderDailyResult(){
     t.done = true;
     addXP(t.earned);
     S.dailyStreak = daysSince(S.dailyLast) === 1 ? (S.dailyStreak||0) + 1 : 1;
-    S.dailyLast = dayKey();
+    S.dailyLast = dayKey(); track("stats_days", dayKey(), "daily");
     if(S.dailyStreak >= 7) award("daily7");
     touchStreak();
     save();
@@ -1724,6 +1840,7 @@ function renderDailyResult(){
   </article>
   <div class="actionbar"><button class="cta blue" id="toMap">Back to map</button></div></div>`;
   streakNote = "";
+  FX.play("complete"); if(perfect) FX.confetti(1.1);
   document.getElementById("toMap").onclick = () => { renderMap(); window.scrollTo(0,0); };
   window.scrollTo(0,0);
 }
@@ -1772,6 +1889,8 @@ const EXAMPLES = [
   {name:"Hello", code:`name = input("What's your name? ")\nprint(f"Hello, {name}! Welcome to the playground.")\n`},
   {name:"Guess the number", code:`import random\n\nsecret = random.randint(1, 20)\ntries = 0\nprint("I'm thinking of a number from 1 to 20.")\n\nwhile True:\n    guess = int(input("Your guess: "))\n    tries += 1\n    if guess < secret:\n        print("Higher!")\n    elif guess > secret:\n        print("Lower!")\n    else:\n        print(f"Got it in {tries} tries!")\n        break\n`},
   {name:"Times table", code:`n = int(input("Which times table? "))\n\nfor i in range(1, 13):\n    print(f"{i} x {n} = {i * n}")\n`},
+  {name:"Turtle spiral", code:`import turtle\n\nt = turtle.Turtle()\nt.speed(0)\ncolours = ["red", "orange", "gold", "green", "blue", "purple"]\n\nfor i in range(72):\n    t.pencolor(colours[i % 6])\n    t.forward(i * 3)\n    t.left(59)\n`},
+  {name:"Turtle star", code:`import turtle\n\nt = turtle.Turtle()\nt.penup()\nt.goto(-75, 25)\nt.pendown()\nt.color("gold")\nt.begin_fill()\nfor i in range(5):\n    t.forward(150)\n    t.right(144)\nt.end_fill()\nt.hideturtle()\n`},
   {name:"Shopping list", code:`items = []\n\nwhile True:\n    item = input("Add an item (or press Enter to finish): ")\n    if item == "":\n        break\n    items.append(item)\n\nprint(f"You need {len(items)} things:")\nfor thing in sorted(items):\n    print("-", thing)\n`}
 ];
 let playRunning = false, playStop = null;
@@ -1787,7 +1906,8 @@ function renderPlayground(){
       <div class="editor-wrap"><textarea class="editor tall" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code editor"></textarea>
         <div class="keys" aria-label="Symbol keys">${keys.map(k=>`<button data-key="${esc(k)}" tabindex="-1">${esc(k)}</button>`).join("")}</div></div>
       <div class="tools"><button class="btn run" id="pRun">${I.play} Run</button><button class="btn" id="pStop" hidden>Stop</button><button class="btn" id="pClear">Clear output</button></div>
-      <div class="outlabel">Output</div><div class="console play" id="pOut" aria-live="polite">Press Run. Programs can use input() to ask you questions.</div>
+      <div class="turtle-wrap" id="pTurtleWrap" hidden><div class="outlabel">Drawing</div><div class="turtle" id="pTurtle" aria-label="Turtle drawing"></div></div>
+      <div class="outlabel">Output</div><div class="console play" id="pOut" aria-live="polite">Press Run. Programs can use input() to ask you questions, and import turtle to draw.</div>
       <div class="engine">${engine==="loading"?"Python engine loading…":engine==="failed"?"The Python engine couldn't load. Check your connection and reload.":""}</div>
     </section>
     <section class="card"><h3 class="section-label">My programs · ${(S.snippets||[]).length}/${SNIPPET_MAX}</h3>
@@ -1841,9 +1961,14 @@ function renderPlayground(){
     if(playRunning) return;
     if(await whenEngine() !== "ready"){ out.textContent = "The Python engine couldn't load. Check your connection and reload."; return; }
     playRunning = true; runBtn.disabled = true; stopBtn.hidden = false; out.textContent = ""; out.classList.remove("err");
+    // turtle drawings get a canvas below the editor
+    const usesTurtle = /^\s*(import\s+turtle|from\s+turtle\s+import)/m.test(ed.value), wrap = document.getElementById("pTurtleWrap");
+    wrap.hidden = !usesTurtle;
+    if(usesTurtle){ const w = Math.min(Math.max(document.getElementById("pTurtle").clientWidth || 360, 240), 600);
+      Sk.TurtleGraphics = {target: "pTurtle", width: w, height: Math.round(w * .85), animate: true}; }
     const write = t => { out.append(document.createTextNode(t)); out.scrollTop = out.scrollHeight; };
     let stopped = false, pending = null;
-    playStop = () => { stopped = true; if(pending){ pending.remove(); pending = null; } };
+    playStop = () => { stopped = true; if(pending){ pending.remove(); pending = null; } try{ Sk.TurtleGraphics && Sk.TurtleGraphics.stop && Sk.TurtleGraphics.stop(); }catch(e){} };
     stopBtn.onclick = () => { playStop(); write("\n[stopped]\n"); };
     const ask = prompt => new Promise((resolve, reject) => {
       if(stopped){ reject(new Error("stopped")); return; }
@@ -1855,7 +1980,7 @@ function renderPlayground(){
       const poll = setInterval(() => { if(stopped){ clearInterval(poll); reject(new Error("stopped")); } }, 200);
       box.addEventListener("keydown", e => { if(e.key === "Enter") clearInterval(poll); });
     });
-    const r = await runPy(ed.value, {output: write, input: ask, limit: 15000, stopped: () => stopped});
+    const r = await runPy(ed.value, {output: write, input: ask, limit: usesTurtle ? 60000 : 15000, stopped: () => stopped});
     if(!r.ok && !stopped){ out.classList.add("err"); write((out.textContent && !out.textContent.endsWith("\n") ? "\n" : "") + r.err); }
     else if(r.ok && !out.textContent) write("(Your program finished without printing anything.)");
     playRunning = false; playStop = null; runBtn.disabled = false; stopBtn.hidden = true;
@@ -1936,6 +2061,290 @@ async function renderCertificate(si, back){
   };
 }
 
+/* ===================== sound and celebrations ===================== */
+// Sounds are made on the fly with Web Audio, so there are no sound files to download.
+const FX = (() => {
+  let ctx = null;
+  const on = () => S.sound !== false;
+  const reduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function ac(){
+    if(!ctx){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return null; try{ ctx = new A(); }catch(e){ return null; } }
+    if(ctx.state === "suspended") ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(freq, start, dur, type="sine", vol=0.16){
+    const c = ac(); if(!c) return;
+    const t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const sounds = {
+    right:    () => { tone(660, 0, .12, "triangle"); tone(990, .09, .2, "triangle"); },
+    wrong:    () => { tone(220, 0, .2, "square", .06); tone(165, .12, .28, "square", .05); },
+    complete: () => [523, 659, 784, 1047].forEach((f,i) => tone(f, i*.11, .28, "triangle")),
+    badge:    () => [880, 1175, 1568].forEach((f,i) => tone(f, i*.08, .22, "sine", .12)),
+    rank:     () => [392, 523, 659, 784, 1047, 1319].forEach((f,i) => tone(f, i*.09, .32, "triangle", .14))
+  };
+  function play(name){ if(!on()) return; try{ sounds[name] && sounds[name](); }catch(e){} }
+  function buzz(pattern){ if(on() && navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){} }
+  function confetti(power=1){
+    if(reduced() || !document.body) return;
+    const cv = document.createElement("canvas"), c = cv.getContext && cv.getContext("2d"); if(!c) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr; cv.className = "confetti"; cv.setAttribute("aria-hidden", "true");
+    document.body.append(cv); c.scale(dpr, dpr);
+    const colours = ["#FFC928", "#2E69B0", "#6FA3E8", "#1F8A4C", "#F07A2E", "#C2363B"];
+    const bits = Array.from({length: Math.round(110*power)}, () => ({x: W/2 + (Math.random()-.5)*W*.3, y: H*.35, vx: (Math.random()-.5)*12, vy: -Math.random()*12 - 4,
+      r: Math.random()*6.3, vr: (Math.random()-.5)*.3, w: 6 + Math.random()*6, h: 4 + Math.random()*4, col: colours[Math.floor(Math.random()*colours.length)]}));
+    const t0 = performance.now();
+    (function frame(now){
+      const age = now - t0; c.clearRect(0, 0, W, H);
+      for(const b of bits){ b.vy += .32; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+        c.save(); c.globalAlpha = Math.max(0, 1 - age/2400); c.translate(b.x, b.y); c.rotate(b.r); c.fillStyle = b.col; c.fillRect(-b.w/2, -b.h/2, b.w, b.h); c.restore(); }
+      if(age < 2400) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+  }
+  return {play, buzz, confetti, unlock: () => { if(on()) ac(); }};
+})();
+document.addEventListener("pointerdown", () => FX.unlock(), {once: true});
+let rankUp = "";                          // set by addXP when a new rank is reached; shown once on the result screen
+
+/* ===================== install and offline ===================== */
+let installPrompt = null;
+const isStandalone = () => !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const installTile = () => installPrompt && !isStandalone() ? `<button class="tile" id="toInstall"><span class="tile-icon">${I.download}</span><span><b>Install Python Quest</b><small>Add it to this device and play offline</small></span></button>` : "";
+function wireInstall(){
+  const b = document.getElementById("toInstall"); if(!b) return;
+  b.onclick = async () => { if(!installPrompt) return; installPrompt.prompt(); try{ await installPrompt.userChoice; }catch(e){} installPrompt = null; b.remove(); };
+}
+if(!IN_APP){
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); installPrompt = e;
+    const nav = document.querySelector(".tiles"); if(nav && !document.getElementById("toInstall")){ nav.insertAdjacentHTML("beforeend", installTile()); wireInstall(); }
+  });
+  window.addEventListener("appinstalled", () => { installPrompt = null; const b = document.getElementById("toInstall"); if(b) b.remove(); toast("Installed. Open Python Quest from your home screen or apps."); });
+  // The service worker (sw.js, made by the build) keeps the game, the Python engine and fonts for offline play.
+  if("serviceWorker" in navigator && location.protocol === "https:" && !/claude\.ai$|claudeusercontent\.com$/.test(location.hostname))
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+function netBanner(){
+  let b = document.getElementById("netBanner");
+  if(!b){ b = document.createElement("div"); b.id = "netBanner"; b.className = "net"; b.setAttribute("role", "status");
+    b.textContent = "You're offline. Lessons, practice and the playground still work, and progress syncs when you reconnect."; document.body.append(b); }
+  b.hidden = navigator.onLine !== false;
+}
+addEventListener("online", netBanner); addEventListener("offline", netBanner);
+
+/* ===================== anonymous game stats ===================== */
+// Counts only: how many devices played each day, and how many times each level was started, finished or failed.
+// No names, emails or account ids are sent. Only the owner (ADMIN_EMAILS) can read the totals (firestore.rules).
+const DEVICE_KEY = "pyquest.device";
+const track = (col, id, field) => { if(Cloud.enabled) Cloud.bump(col, id, field); };
+function trackDay(){
+  let d = {}; try{ d = JSON.parse(localStorage.getItem(DEVICE_KEY) || "{}"); }catch(e){}
+  const t = dayKey(); if(d.last === t) return;
+  track("stats_days", t, "active");
+  if(!d.first){ track("stats_days", t, "new"); d.first = t; }
+  d.last = t; try{ localStorage.setItem(DEVICE_KEY, JSON.stringify(d)); }catch(e){}
+}
+const isAdmin = () => !!(Cloud.user && ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((Cloud.user.email || "").toLowerCase()));
+async function renderStats(){
+  run = null;
+  const top = `<div class="lv-top"><button class="iconbtn" id="back" aria-label="Back to profile">${I.x}</button><span class="lv-title">Game stats</span></div>`;
+  const shell = inner => { app.innerHTML = `<div class="shell-narrow">${top}${inner}</div>`; document.getElementById("back").onclick = renderProfile; };
+  window.scrollTo(0,0);
+  if(!isAdmin()){ renderProfile(); return; }
+  shell(`<section class="card"><p class="panel-note">Loading the numbers…</p></section>`);
+  const days = Array.from({length:14}, (_,i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return dayKey(d); });
+  let data;
+  try{ data = await Cloud.statsRead(days); }
+  catch(e){
+    shell(`<section class="card"><div class="empty">${I.chart}<p>${e && e.code === "permission-denied" ? "The stats can't be read yet. Publish the latest firestore.rules in Firebase, and make sure this account's email is verified." : "Couldn't load the stats. Check your internet connection and try again."}</p><div class="tools"><button class="btn" id="retry">Try again</button></div></div></section>`);
+    document.getElementById("retry").onclick = renderStats; return;
+  }
+  const sum = f => data.days.reduce((a,d) => a + (d[f]||0), 0), today = data.days[data.days.length-1];
+  const last7 = data.days.slice(-7).reduce((a,d) => a + (d.active||0), 0);
+  const max = Math.max(1, ...data.days.map(d => d.active||0));
+  const W = 640, H = 220, padL = 28, padB = 34, bw = (W - padL - 8) / days.length;
+  const y = v => H - padB - (v / max) * (H - padB - 26);
+  const ticks = [0, Math.round(max/2), max].filter((v,i,a) => a.indexOf(v)===i);
+  const bars = data.days.map((d,i) => { const v = d.active||0, x = padL + i*bw + bw*.18, w = bw*.64, dd = new Date(d.day+"T12:00:00");
+    return `<g><rect x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, H-padB-y(v)).toFixed(1)}" rx="3" class="${i===days.length-1?'cbar-today':'cbar'}"><title>${dd.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}: ${v} active</title></rect>
+      ${v ? `<text x="${(x+w/2).toFixed(1)}" y="${(y(v)-6).toFixed(1)}" text-anchor="middle" class="bar-val">${v}</text>` : ""}
+      ${i%2===(days.length-1)%2 ? `<text x="${(x+w/2).toFixed(1)}" y="${H-padB+18}" text-anchor="middle" class="bar-lab">${dd.getDate()}/${dd.getMonth()+1}</text>` : ""}</g>`; }).join("");
+  const grid = ticks.map(v => `<line x1="${padL}" x2="${W-8}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="grid"/><text x="${padL-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" class="bar-lab">${v}</text>`).join("");
+  const rows = LEVELS.map((l,i) => { const s = data.levels[l.id] || {}, st = s.starts||0, fi = s.finishes||0, fa = s.fails||0, rate = st ? Math.round(fi/st*100) : null;
+    const hard = st >= 5 && rate !== null && rate < 50;
+    return `<tr class="${hard?'hard':''}"><td>${i+1}</td><td>${esc(l.title)}${hard?` <span class="pill bad">Hard</span>`:""}</td><td>${st}</td><td>${fi}</td><td>${fa}</td><td>${rate===null?"–":rate+"%"}</td></tr>`; }).join("");
+  shell(`<section class="card">
+      <div class="tally stats-tally">
+        <div><b>${today.active||0}</b><small>Active today</small></div>
+        <div><b>${last7}</b><small>Active, last 7 days</small></div>
+        <div><b>${sum("new")}</b><small>New, last 14 days</small></div>
+        <div><b>${sum("finishes")}</b><small>Levels finished</small></div>
+        <div><b>${sum("daily")}</b><small>Daily challenges</small></div>
+        <div><b>${sum("practice")}</b><small>Practice rounds</small></div>
+      </div>
+      <h3 class="section-label">Active devices per day, last 14 days</h3>
+      <div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Active devices per day over the last 14 days">${grid}${bars}</svg></div>
+      <p class="panel-note">Each device counts once a day, so one person on a phone and a laptop counts twice. "Last 7 days" adds up the days.</p>
+    </section>
+    <section class="card"><h3 class="section-label">Levels, all time</h3>
+      <div class="table-wrap"><table class="dtable"><thead><tr><th>#</th><th>Level</th><th>Started</th><th>Finished</th><th>Out of hearts</th><th>Finish rate</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="panel-note">Levels marked Hard were started at least 5 times and finished less than half the time. Their lessons may need more help.</p>
+    </section>
+    <p class="footer-note"><span>Anonymous totals only, counted from the day this dashboard went live. Numbers come from players' devices, so treat them as close estimates.</span></p>`);
+}
+
+/* ===================== classroom ===================== */
+const CLASS_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
+function classSummary(as){
+  const done = LEVELS.filter(l => S.done[l.id] !== undefined);
+  const cur = LEVELS.find((l,i) => unlocked(i) && S.done[l.id] === undefined);
+  const hard = LEVELS.filter(l => (S.miss[l.id]||0) >= 2).sort((a,b) => S.miss[b.id] - S.miss[a.id]).slice(0,3).map(l => l.title.slice(0,40));
+  const last = S.last ? S.last.split("-").map((x,i) => i ? String(x).padStart(2,"0") : x).join("-") : dayKey();
+  return {name: (as || "Student").slice(0,40), xp: Math.round(S.xp), levels: done.length, stars: done.reduce((a,l) => a + (S.done[l.id]||0), 0),
+          streak: liveStreak(), lastActive: last, current: cur ? cur.title.slice(0,60) : "All levels finished", struggling: hard};
+}
+function lastSeen(k){ const n = daysSince(k); return n===0 ? "Today" : n===1 ? "Yesterday" : n===Infinity ? "–" : `${n} days ago`; }
+async function renderClassroom(){
+  run = null;
+  const u = Cloud.user;
+  const top = `<div class="lv-top"><button class="iconbtn" id="back" aria-label="Back to map">${I.x}</button><span class="lv-title">Classroom</span></div>`;
+  window.scrollTo(0,0);
+  if(!u){
+    app.innerHTML = `<div class="shell-narrow">${top}<section class="card"><div class="empty">${I.school}<p><b>Sign in to join or run a class.</b> Students join with a 6-letter code from their teacher. Teachers see their class's progress in one place.</p>
+      <div class="tools"><button class="btn run" id="cUp">Create account</button><button class="btn" id="cIn">Sign in</button></div></div></section></div>`;
+    document.getElementById("back").onclick = () => { renderMap(); window.scrollTo(0,0); };
+    document.getElementById("cUp").onclick = () => renderAuth("signup", true);
+    document.getElementById("cIn").onclick = () => renderAuth("signin", true);
+    return;
+  }
+  const mine = S.classes || [], teach = S.teaching || [];
+  app.innerHTML = `<div class="shell-narrow">${top}
+    <section class="card"><h3 class="section-label">My classes</h3>
+      ${mine.length ? `<ul class="certs">${mine.map(c => `<li><span>${I.school}<span><b>${esc(c.name)}</b><small>Teacher: ${esc(c.teacher||"")} · code ${c.code} · shown as ${esc(c.as)}</small></span></span><button class="linkbtn" data-leave="${c.code}">Leave</button></li>`).join("")}</ul>` : `<p class="panel-note">You're not in a class yet.</p>`}
+      <form id="joinForm" class="form" novalidate>
+        <div class="row-2"><label class="field"><span>Class code</span><input id="jCode" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. K7PQ2M"></label>
+        <label class="field"><span>Your name for the teacher</span><input id="jName" maxlength="40" value="${esc(u.displayName||"")}" placeholder="Your full name"></label></div>
+        <p class="panel-note">Your teacher will see this name, your XP, levels finished, stars, streak, the day you last played, your current level and the levels you find hardest. Nothing else, and never your email.</p>
+        <p class="form-msg" id="jMsg" role="status"></p>
+        <button class="btn run" id="jGo" type="submit">Join class</button>
+      </form>
+    </section>
+    <section class="card"><h3 class="section-label">Classes I teach</h3>
+      ${teach.length ? `<ul class="certs">${teach.map(c => `<li><span>${I.school}<span><b>${esc(c.name)}</b><small>Code ${c.code}</small></span></span><button class="btn" data-open-class="${c.code}">Open</button></li>`).join("")}</ul>` : `<p class="panel-note">Teaching? Create a class, share its code with your students, and follow their progress here.</p>`}
+      <form id="mkForm" class="form" novalidate>
+        <label class="field"><span>New class name</span><input id="mkName" maxlength="40" placeholder="e.g. SS2 Computer Studies"></label>
+        <p class="form-msg" id="mkMsg" role="status"></p>
+        <button class="btn" id="mkGo" type="submit">Create class</button>
+      </form>
+    </section></div>`;
+  document.getElementById("back").onclick = () => { renderMap(); window.scrollTo(0,0); };
+  const code = document.getElementById("jCode");
+  code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+  document.getElementById("joinForm").onsubmit = async e => {
+    e.preventDefault();
+    const msg = document.getElementById("jMsg"), c = code.value.trim(), as = document.getElementById("jName").value.trim();
+    msg.className = "form-msg bad";
+    if(!CLASS_CODE.test(c)){ msg.textContent = "A class code is 6 letters and numbers, like K7PQ2M."; return; }
+    if(!as){ msg.textContent = "Enter the name your teacher should see."; return; }
+    if(mine.some(x => x.code === c)){ msg.textContent = "You're already in this class."; return; }
+    const go = document.getElementById("jGo"); go.disabled = true; go.textContent = "Joining…";
+    try{
+      const cls = await Cloud.getClass(c);
+      if(!cls){ msg.textContent = "No class uses that code. Check it with your teacher."; go.disabled = false; go.textContent = "Join class"; return; }
+      await Cloud.joinClass(c, as);
+      S.classes = [...mine, {code: c, name: cls.name, teacher: cls.teacherName, as}];
+      S.classesLeft = (S.classesLeft||[]).filter(x => x !== c);
+      save(); toast(`You joined ${cls.name}`); renderClassroom();
+    }catch(err){ msg.textContent = err && err.code === "permission-denied" ? "Classes aren't switched on yet. Ask the game's owner to publish the latest database rules." : Cloud.nice(err); go.disabled = false; go.textContent = "Join class"; }
+  };
+  app.querySelectorAll("[data-leave]").forEach(b => b.onclick = () => {
+    const li = b.closest("li"), c = b.dataset.leave; if(li.querySelector(".confirm")) return;
+    li.insertAdjacentHTML("beforeend", `<span class="confirm">Leave this class? Your teacher will no longer see your progress. <button class="linkbtn" data-yes>Leave</button> · <button class="linkbtn" data-no>Stay</button></span>`);
+    li.querySelector("[data-no]").onclick = renderClassroom;
+    li.querySelector("[data-yes]").onclick = async () => {
+      try{ await Cloud.leaveClass(c); }catch(e){ console.warn(e); }
+      S.classes = (S.classes||[]).filter(x => x.code !== c); S.classesLeft = [...new Set([...(S.classesLeft||[]), c])];
+      save(); toast("You left the class"); renderClassroom();
+    };
+  });
+  document.getElementById("mkForm").onsubmit = async e => {
+    e.preventDefault();
+    const msg = document.getElementById("mkMsg"), name = document.getElementById("mkName").value.trim();
+    msg.className = "form-msg bad";
+    if(!name){ msg.textContent = "Give the class a name your students will recognise."; return; }
+    if(teach.length >= 20){ msg.textContent = "You can run up to 20 classes. Delete one to make another."; return; }
+    const go = document.getElementById("mkGo"); go.disabled = true; go.textContent = "Creating…";
+    try{
+      const c = await Cloud.createClass(name);
+      S.teaching = [...teach, {code: c, name}]; save();
+      toast(`Class created. Its code is ${c}`); renderClassDashboard(c);
+    }catch(err){ msg.textContent = err && err.code === "permission-denied" ? "Classes aren't switched on yet. Publish the latest firestore.rules in Firebase first." : Cloud.nice(err); go.disabled = false; go.textContent = "Create class"; }
+  };
+  app.querySelectorAll("[data-open-class]").forEach(b => b.onclick = () => renderClassDashboard(b.dataset.openClass));
+}
+let classSort = "name";
+async function renderClassDashboard(code){
+  run = null;
+  const cls = (S.teaching||[]).find(c => c.code === code); if(!cls){ renderClassroom(); return; }
+  const top = `<div class="lv-top"><button class="iconbtn" id="back" aria-label="Back to classroom">${I.x}</button><span class="lv-title">${esc(cls.name)}</span></div>`;
+  const shell = inner => { app.innerHTML = `<div class="shell-narrow">${top}${inner}</div>`; document.getElementById("back").onclick = renderClassroom; };
+  window.scrollTo(0,0);
+  shell(`<section class="card"><p class="panel-note">Loading your class…</p></section>`);
+  let rows;
+  try{ rows = await Cloud.classMembers(code); }
+  catch(e){ shell(`<section class="card"><div class="empty">${I.school}<p>${e && e.code === "permission-denied" ? "This class can't be read. Publish the latest firestore.rules in Firebase." : "Couldn't load the class. Check your internet connection."}</p><div class="tools"><button class="btn" id="retry">Try again</button></div></div></section>`);
+    document.getElementById("retry").onclick = () => renderClassDashboard(code); return; }
+  const by = {name:(a,b)=>a.name.localeCompare(b.name), xp:(a,b)=>b.xp-a.xp, levels:(a,b)=>b.levels-a.levels, streak:(a,b)=>b.streak-a.streak, last:(a,b)=>(b.lastActive||"").localeCompare(a.lastActive||"")};
+  rows.sort(by[classSort] || by.name);
+  const active = rows.filter(r => daysSince(r.lastActive) <= 6).length;
+  const avg = rows.length ? (rows.reduce((a,r)=>a+r.levels,0)/rows.length).toFixed(1) : "0";
+  const help = rows.filter(r => (r.struggling||[]).length || daysSince(r.lastActive) > 6).length;
+  const th = (k, label) => `<th><button class="sort ${classSort===k?'on':''}" data-sort="${k}">${label}</button></th>`;
+  const csv = () => [["Name","XP","Levels finished","Stars","Streak","Last played","Current level","Finds hard"], ...rows.map(r => [r.name, r.xp, r.levels, r.stars, r.streak, r.lastActive, r.current, (r.struggling||[]).join("; ")])]
+    .map(line => line.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  shell(`<section class="card class-code">
+      <div><span class="section-label">Class code</span><b class="code-big" id="ccode">${code}</b></div>
+      <button class="btn" id="copyCode">Copy code</button>
+      <p class="panel-note">Students open Python Quest, tap <b>Classroom</b>, and join with this code. They need an account.</p>
+    </section>
+    <section class="card">
+      <div class="tally"><div><b>${rows.length}</b><small>Students</small></div><div><b>${active}</b><small>Played this week</small></div><div><b>${avg}</b><small>Average levels</small></div><div><b>${help}</b><small>May need help</small></div></div>
+      ${rows.length ? `<div class="table-wrap"><table class="dtable roster"><thead><tr>${th("name","Name")}${th("xp","XP")}${th("levels","Levels")}${th("streak","Streak")}${th("last","Last played")}<th>Now on</th><th>Finds hard</th><th></th></tr></thead><tbody>
+        ${rows.map(r => `<tr class="${daysSince(r.lastActive)>6?'idle':''}"><td><b>${esc(r.name)}</b></td><td>${r.xp}</td><td>${r.levels}/${LEVELS.length}</td><td>${r.streak}</td><td>${lastSeen(r.lastActive)}</td><td>${esc(r.current||"")}</td>
+          <td>${(r.struggling||[]).map(t=>`<span class="pill bad">${esc(t)}</span>`).join(" ") || "–"}</td><td><button class="linkbtn" data-rm="${r.uid}" data-nm="${esc(r.name)}">Remove</button></td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="panel-note">No students yet. Share the code above.</p>`}
+      <div class="tools">${rows.length ? `${IN_APP ? "" : `<button class="btn" id="csv">${I.download} Download spreadsheet (CSV)</button>`}` : ""}<button class="btn" id="refresh">Refresh</button></div>
+      <p class="panel-note">Students' progress updates whenever they play while signed in. "Finds hard" lists levels with repeated wrong answers.</p>
+    </section>
+    <section class="card"><div class="danger" id="delClassArea"><button class="linkbtn" id="delClass">Delete this class</button></div></section>`);
+  document.getElementById("copyCode").onclick = async () => { try{ await navigator.clipboard.writeText(code); toast("Code copied"); }catch(e){ const r = document.createRange(); r.selectNodeContents(document.getElementById("ccode")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Code selected. Copy it from here."); } };
+  document.getElementById("refresh").onclick = () => renderClassDashboard(code);
+  app.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => { classSort = b.dataset.sort; renderClassDashboard(code); });
+  const dl = document.getElementById("csv");
+  if(dl) dl.onclick = () => { const url = URL.createObjectURL(new Blob(["\ufeff" + csv()], {type:"text/csv"})), a = document.createElement("a");
+    a.href = url; a.download = `${cls.name.replace(/[^\w\- ]+/g,"").trim() || "class"} progress.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+    const td = b.closest("td"); if(td.querySelector(".confirm")) return;
+    td.insertAdjacentHTML("beforeend", `<span class="confirm">Remove ${b.dataset.nm}? <button class="linkbtn" data-yes>Remove</button> · <button class="linkbtn" data-no>Keep</button></span>`);
+    td.querySelector("[data-no]").onclick = () => renderClassDashboard(code);
+    td.querySelector("[data-yes]").onclick = async () => { try{ await Cloud.removeMember(code, b.dataset.rm); toast("Student removed"); }catch(e){ toast(Cloud.nice(e)); } renderClassDashboard(code); };
+  });
+  document.getElementById("delClass").onclick = () => {
+    const area = document.getElementById("delClassArea");
+    area.innerHTML = `<b>Delete ${esc(cls.name)}?</b> Students leave the class and their class progress records are removed. Their own game progress is kept.
+      <span class="tools"><button class="btn danger-btn" id="dcYes">Delete class</button><button class="btn" id="dcNo">Keep it</button></span><p class="form-msg bad" id="dcMsg"></p>`;
+    document.getElementById("dcNo").onclick = () => renderClassDashboard(code);
+    document.getElementById("dcYes").onclick = async () => {
+      try{ await Cloud.deleteClass(code); S.teaching = (S.teaching||[]).filter(c => c.code !== code); S.classesDeleted = [...new Set([...(S.classesDeleted||[]), code])]; save(); toast("Class deleted"); renderClassroom(); }
+      catch(e){ document.getElementById("dcMsg").textContent = Cloud.nice(e); }
+    };
+  };
+}
+
 /* ===================== runs (levels, practice and the daily challenge) ===================== */
 let run = null;
 function newRun(extra){
@@ -1945,6 +2354,7 @@ function newRun(extra){
 }
 function startLevel(i){
   const lv=LEVELS[i];
+  track("stats_levels", lv.id, "starts");
   newRun({kind:"level", i, lv, title:lv.title, step:-1, steps:lv.steps.map(s=>Object.assign({from:lv.id}, s)),
           elapsed:0, tickFrom: document.hidden ? null : performance.now(), finished:false});
   renderStep(); window.scrollTo(0,0);
@@ -2180,6 +2590,8 @@ function showFeedback(ok,title,body,retry){
   run.state="feedback";
   const ab=document.getElementById("ab");
   const dead = !ok && run.kind==="level" && run.hearts===0;
+  FX.play(ok ? "right" : "wrong"); if(!ok) FX.buzz(dead ? [70,50,140] : 60);
+  if(dead) track("stats_levels", run.lv.id, "fails");
   ab.innerHTML=`<div class="feedback ${ok?'good':'bad'}" role="status"><b>${dead?"Out of hearts":esc(title)}</b><p style="white-space:pre-wrap">${esc(dead?"Review the lesson and try the level again. Your progress on other levels is safe.":body)}</p></div>
     <button class="cta ${ok?'':'red'}" id="next">${dead?"Retry level":ok?"Continue":retry?"Try again":"Continue"}</button>`;
   const nx=document.getElementById("next"); nx.focus({preventScroll:true});
@@ -2191,7 +2603,12 @@ function showFeedback(ok,title,body,retry){
 }
 
 /* ===================== results ===================== */
-function badgeLines(){ return freshBadges.map(id=>{const b=BADGES.find(x=>x.id===id);return `<div class="newbadge">New trophy: ${b.name}</div>`;}).join(""); }
+function badgeLines(){
+  const ru = rankUp; rankUp = "";
+  if(freshBadges.length || ru) setTimeout(() => FX.play(ru ? "rank" : "badge"), 650);
+  if(ru) setTimeout(() => FX.confetti(1.3), 500);
+  return (ru ? `<div class="newbadge rank-up">New rank: ${esc(ru)}</div>` : "") + freshBadges.map(id=>{const b=BADGES.find(x=>x.id===id);return `<div class="newbadge">New trophy: ${b.name}</div>`;}).join("");
+}
 function renderLevelResult(){
   const lv=run.lv, d=run.d;
   const lost = d.hearts - run.hearts;
@@ -2217,6 +2634,7 @@ function renderLevelResult(){
   if(lv.boss && run.diff===2) award("ironwill");
   if(LEVELS.every(l=>S.best[l.id]===2)) award("grandmaster");
   const newCerts = checkCertificates();
+  track("stats_levels", lv.id, "finishes"); track("stats_days", dayKey(), "finishes");
   save();
   const nextIdx = run.i+1 < LEVELS.length ? run.i+1 : null;
   const note = streakNote; streakNote = "";
@@ -2235,12 +2653,13 @@ function renderLevelResult(){
   document.getElementById("toMap").onclick=()=>{ renderMap(); window.scrollTo(0,0); };
   const nl=document.getElementById("nextLv"); if(nl) nl.onclick=()=>startLevel(nextIdx);
   app.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>renderCertificate(+b.dataset.cert, renderMap));
+  FX.play("complete"); FX.confetti(newCerts.length ? 1.8 : stars===3 ? 1.1 : .6);
   window.scrollTo(0,0);
 }
 function renderPracticeResult(){
   const d=run.d, total=run.steps.length;
   const earned=Math.round(run.xp*d.mult);
-  addXP(earned); S.practiced=(S.practiced||0)+1;
+  addXP(earned); S.practiced=(S.practiced||0)+1; track("stats_days", dayKey(), "practice");
   touchStreak(); if(S.streak>=3) award("streak3");
   if(S.practiced>=5) award("practice5");
   if(run.bestCombo>=8) award("combo8");
@@ -2257,6 +2676,7 @@ function renderPracticeResult(){
   </article>
   <div class="actionbar"><button class="cta" id="again">Practice again</button><div style="height:10px"></div><button class="cta blue" id="toMap">Back to map</button></div></div>`;
   streakNote = "";
+  if(acc>=75){ FX.play("complete"); if(acc===100) FX.confetti(.9); }
   document.getElementById("again").onclick=startPractice;
   document.getElementById("toMap").onclick=()=>{ renderMap(); window.scrollTo(0,0); };
   window.scrollTo(0,0);

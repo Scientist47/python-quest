@@ -1,13 +1,20 @@
 rules_version = '2';
 
-// players/{uid}                   each player's own progress: only they can read or write it
-// leaderboard/{uid}               all-time XP: any signed-in player can read; only the owner writes
-// weekly/{week}/scores/{uid}      XP for one week: same as above
-// Scores hold only a display name (1-20 characters) and an XP number.
+// players/{uid}                     each player's own progress: only they can read or write it
+// leaderboard/{uid}                 all-time XP: any signed-in player can read; only the owner writes
+// weekly/{week}/scores/{uid}        XP for one week: same as above
+// classes/{code}                    a class: anyone signed in can look up a code; only its teacher can delete it
+// classes/{code}/members/{uid}      a student's progress summary: only that student and the class's teacher
+// stats_days/{day}, stats_levels/{id}  anonymous counters: anyone can add 1; only the owner can read
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    // The game's owner, who can read the anonymous stats. Keep in step with ADMIN_EMAILS in src/index.html.
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'adewuyioke@gmail.com' && request.auth.token.email_verified == true;
+    }
+
     function validScore() {
       let d = request.resource.data;
       return d.keys().hasOnly(['name', 'xp', 'updatedAt'])
@@ -27,6 +34,62 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if isOwner(uid) && validScore();
       allow delete: if isOwner(uid);
+    }
+
+    // ---------- classrooms ----------
+    function isTeacher(code) {
+      return signedIn() && get(/databases/$(database)/documents/classes/$(code)).data.teacherUid == request.auth.uid;
+    }
+    function validClass() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'teacherUid', 'teacherName', 'created'])
+        && d.teacherUid == request.auth.uid
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.teacherName is string && d.teacherName.size() <= 40;
+    }
+    function validMember() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'xp', 'levels', 'stars', 'streak', 'lastActive', 'current', 'struggling', 'updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.xp is int && d.xp >= 0 && d.xp <= 1000000
+        && d.levels is int && d.levels >= 0 && d.levels <= 500
+        && d.stars is int && d.stars >= 0 && d.stars <= 1500
+        && d.streak is int && d.streak >= 0 && d.streak <= 100000
+        && d.lastActive is string && d.lastActive.size() <= 10
+        && d.current is string && d.current.size() <= 60
+        && d.struggling is list && d.struggling.size() <= 3;
+    }
+    match /classes/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.teacherUid == request.auth.uid;
+      allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{6}$') && validClass();
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.teacherUid == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if isOwner(uid) || isTeacher(code);
+        allow create, update: if isOwner(uid) && validMember() && exists(/databases/$(database)/documents/classes/$(code));
+        allow delete: if isOwner(uid) || isTeacher(code);
+      }
+    }
+
+    // ---------- anonymous stats ----------
+    // Each write may raise any counter by at most 1, and nothing else.
+    function upOne(f) {
+      let before = resource == null ? 0 : resource.data.get(f, 0);
+      return request.resource.data.get(f, 0) is int && request.resource.data.get(f, 0) in [before, before + 1];
+    }
+    match /stats_days/{day} {
+      allow read: if isAdmin();
+      allow create, update: if day.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.keys().hasOnly(['active', 'new', 'finishes', 'practice', 'daily'])
+        && upOne('active') && upOne('new') && upOne('finishes') && upOne('practice') && upOne('daily');
+    }
+    match /stats_levels/{level} {
+      allow read: if isAdmin();
+      allow create, update: if level.matches('^[a-z0-9]{2,20}$')
+        && request.resource.data.keys().hasOnly(['starts', 'finishes', 'fails'])
+        && upOne('starts') && upOne('finishes') && upOne('fails');
     }
   }
 }
